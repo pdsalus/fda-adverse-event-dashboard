@@ -1,0 +1,60 @@
+library(rvest)
+library(stringr)
+library(utils)
+library(data.table)
+
+# Pfad für Abspeicherung
+setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung Rohdaten")
+
+# URL der Webseite
+url <- "https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html"
+
+# Daten ab dem Jahr 2015 und neuer
+start_year <- 2015
+
+# Funktion zum Herunterladen und Entpacken der Daten für ein bestimmtes Jahr
+download_and_extract_data <- function(year) {
+  # URL für das spezifische Jahr
+  year_url <- paste0(url, "?year=", year)
+  
+  # Daten herunterladen und speichern
+  webpage <- read_html(year_url)
+  links <- html_elements(webpage, "a")
+  file_links <- html_attr(links, "href")
+  data_links <- file_links[str_which(file_links, "zip") > 0]
+  
+  for (link in data_links) {
+    if (grepl("^[^#].*zip$", link)) {
+      filename <- basename(link)
+      download.file(link, destfile = filename, mode = "wb", timeout = 300)
+      
+      # ZIP-Datei entpacken
+      unzip(filename, exdir = ".")
+      
+      # Verzeichnisnamen für das aktuelle Quartal generieren
+      current_quarter <- paste0("faers_ascii_", year, "Q", ceiling(as.integer(format(Sys.Date(), "%m")) / 3))
+      
+      # Verzeichnis erstellen (falls noch nicht vorhanden)
+      if (!dir.exists(current_quarter)) {
+        dir.create(current_quarter)
+      }
+      
+      # Liste der entpackten CSV-Dateien
+      csv_files <- list.files(".", pattern = "\\.csv$", full.names = TRUE)
+      
+      # Dateien umbenennen und verschieben
+      for (csv_file in csv_files) {
+        new_filename <- file.path(current_quarter, basename(csv_file))
+        file.rename(csv_file, new_filename)
+      }
+    }
+  }
+}
+
+# Daten für jedes Jahr ab 2015 herunterladen, entpacken und ablegen
+for (year in start_year:as.integer(format(Sys.Date(), "%Y"))) {
+  download_and_extract_data(year)
+}
+
+
+

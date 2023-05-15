@@ -11,16 +11,20 @@ library(rvest)
 library(stringr)
 library(utils)
 
-library(rvest)
-library(stringr)
-library(utils)
 
 #### Pfad für den Abspeicherungsort ----
 
-setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung Rohdaten")
+# ACHTUNG zu gross für github
+
+# Kristina
+#setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung Rohdaten")
+setwd("C:/Users/Colly/Downloads")
+
+#Piotr
+#setwd()
 
 
-#### Herunterladen & Entpacken ----
+#### Herunterladen, Entpacken  & Organisieren ----
 
 # URL der Webseite
 url <- "https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html"

@@ -1,10 +1,26 @@
+#### Bibliotheken ----
+
+# Installation der Bibliotheken, falls erforderlich
+# install.packages("rstudioapi")
+# install.packages("rvest")
+# install.packages("stringr")
+# install.packages("utils")
+
+library(rstudioapi)
 library(rvest)
 library(stringr)
 library(utils)
-library(data.table)
 
-# Pfad für Abspeicherung
+library(rvest)
+library(stringr)
+library(utils)
+
+#### Pfad für den Abspeicherungsort ----
+
 setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung Rohdaten")
+
+
+#### Herunterladen & Entpacken ----
 
 # URL der Webseite
 url <- "https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html"
@@ -32,20 +48,21 @@ download_and_extract_data <- function(year) {
       unzip(filename, exdir = ".")
       
       # Verzeichnisnamen für das aktuelle Quartal generieren
-      current_quarter <- paste0("faers_ascii_", year, "Q", ceiling(as.integer(format(Sys.Date(), "%m")) / 3))
+      quarter <- str_extract(filename, "\\d{4}Q\\d")
+      current_quarter <- paste0("faers_ascii_", quarter)
       
       # Verzeichnis erstellen (falls noch nicht vorhanden)
       if (!dir.exists(current_quarter)) {
         dir.create(current_quarter)
       }
       
-      # Liste der entpackten CSV-Dateien
-      csv_files <- list.files(".", pattern = "\\.csv$", full.names = TRUE)
+      # Liste der entpackten TXT-Dateien
+      txt_files <- list.files(".", pattern = "\\.txt$", full.names = TRUE)
       
-      # Dateien umbenennen und verschieben
-      for (csv_file in csv_files) {
-        new_filename <- file.path(current_quarter, basename(csv_file))
-        file.rename(csv_file, new_filename)
+      # Dateien verschieben
+      for (txt_file in txt_files) {
+        new_filename <- file.path(current_quarter, basename(txt_file))
+        file.rename(txt_file, new_filename)
       }
     }
   }
@@ -56,5 +73,6 @@ for (year in start_year:as.integer(format(Sys.Date(), "%Y"))) {
   download_and_extract_data(year)
 }
 
-
-
+# Überflüssige Verzeichnisse löschen
+unlink("ASCII", recursive = TRUE)
+unlink("Deleted", recursive = TRUE)

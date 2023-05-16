@@ -1,5 +1,10 @@
+### Einlesen der Bibliotken ----
+
 library(data.table)
 library(stringr)
+
+
+### Funktion zum Einlesen der Enitäts-Daten ----
 
 # Funktion zum Einlesen der Daten für eine bestimmte Entität
 read_entity_data <- function(entity, path, years, num_files) {
@@ -39,6 +44,9 @@ read_entity_data <- function(entity, path, years, num_files) {
   return(data_list)
 }
 
+
+### Funktion für die Zusammenführung Quartale in ein Data Table ----
+
 expand_and_fill_columns <- function(data) {
   # Alle eindeutigen Spaltennamen aus den Data.Tables extrahieren
   all_columns <- unique(unlist(lapply(data, names)))
@@ -59,18 +67,29 @@ expand_and_fill_columns <- function(data) {
   return(merged_data)
 }
 
-save_data <- function(data, filename) {
-  saveRDS(data, file = filename)
-}
+
+### Funktion für die Abspeicherung ----
+
+#save_data <- function(data, filename) {
+#  saveRDS(data, file = filename)
+#}
+# Speicherpfad angeben
+#save_path <- "C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung aufbereitete Daten/"
+
+
+#### Pfad zur Abholung der txt-File ----
 
 # Pfad zu den Dateien angeben
 path <- "C:/Users/Colly/Downloads/faers_data/ASCII"
 
-# Speicherpfad angeben
-save_path <- "C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung aufbereitete Daten/"
+
+#### Auswahl der Jahre ----
 
 # Jahre angeben
 years <- 21:23
+
+
+#### Ausführung der Funktion read_enitity_data ----
 
 # Daten für verschiedene Entitäten einlesen
 Drug_data <- read_entity_data("DRUG", path, years, 9)
@@ -79,6 +98,10 @@ Indi_data <- read_entity_data("INDI", path, years, 9)
 Reac_data <- read_entity_data("REAC", path, years, 9)
 Outc_data <- read_entity_data("OUTC", path, years, 9)
 Rpsr_data <- read_entity_data("RPSR", path, years, 9)
+Ther_data <- read_entity_data("THER", path, years, 9)
+
+
+#### Ausführung der Funktion expand_and_fill_columns ----
 
 # Data.Tables erweitern und zusammenführen
 Drug_data_table <- expand_and_fill_columns(Drug_data)
@@ -87,20 +110,37 @@ Indi_data_table <- expand_and_fill_columns(Indi_data)
 Reac_data_table <- expand_and_fill_columns(Reac_data)
 Outc_data_table <- expand_and_fill_columns(Outc_data)
 Rpsr_data_table <- expand_and_fill_columns(Rpsr_data)
+Ther_data_table <- expand_and_fill_columns(Ther_data)
+
+
+#### Ausführung der Funktion save_data ----
 
 # Dateinamen für die gespeicherten Data.Tables festlegen
-drug_filename <- paste0(save_path, "Drug_data_table.rds")
-demo_filename <- paste0(save_path, "Demo_data_table.rds")
-indi_filename <- paste0(save_path, "Indi_data_table.rds")
-reac_filename <- paste0(save_path, "Reac_data_table.rds")
-outc_filename <- paste0(save_path, "Outc_data_table.rds")
-rpsr_filename <- paste0(save_path, "Rpsr_data_table.rds")
+#drug_filename <- paste0(save_path, "Drug_data_table.rds")
+#demo_filename <- paste0(save_path, "Demo_data_table.rds")
+#indi_filename <- paste0(save_path, "Indi_data_table.rds")
+#reac_filename <- paste0(save_path, "Reac_data_table.rds")
+#outc_filename <- paste0(save_path, "Outc_data_table.rds")
+#rpsr_filename <- paste0(save_path, "Rpsr_data_table.rds")
 
 # Data.Tables speichern
-save_data(Drug_data_table, drug_filename)
-save_data(Demo_data_table, demo_filename)
-save_data(Indi_data_table, indi_filename)
-save_data(Reac_data_table, reac_filename)
-save_data(Outc_data_table, outc_filename)
-save_data(Rpsr_data_table, rpsr_filename)
+#save_data(Drug_data_table, drug_filename)
+#save_data(Demo_data_table, demo_filename)
+#save_data(Indi_data_table, indi_filename)
+#save_data(Reac_data_table, reac_filename)
+#save_data(Outc_data_table, outc_filename)
+#save_data(Rpsr_data_table, rpsr_filename)
+
+
+#### Abspeicherung der Data Table ----
+
+# Data.Tables speichern
+setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung aufbereitete Daten/")
+saveRDS(Demo_data_table, "Demographic_data_table.rds")
+saveRDS(Drug_data_table, "Drug_data_table.rds")
+saveRDS(Ther_data_table, "Therapy_data_table.rds")
+saveRDS(Indi_data_table, "Indication_data_table.rds")
+saveRDS(Reac_data_table, "Reaction_data_table.rds")
+saveRDS(Outc_data_table, "Outcome_data_table.rds")
+saveRDS(Rpsr_data_table, "Report_Sources_data_table.rds")
 

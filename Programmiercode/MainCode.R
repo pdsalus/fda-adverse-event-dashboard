@@ -1,12 +1,13 @@
 ### Einlesen der Bibliotken ----
 
 # Installation der Bibliotheken, falls erforderlich
-# install.packages("data.table")
+# install.packages("")
+# install.packages("")
 # install.packages("stringr")
 
 library(data.table)
 library(stringr)
-
+library(dplyr)
 
 ### Funktion zum Einlesen der Enitäts-Daten ----
 
@@ -71,13 +72,6 @@ expand_and_fill_columns <- function(data) {
   return(merged_data)
 }
 
-
-#### Funktion für die Reduzierung auf ein Medikament ----
-
-medicine_data <- function(drug_name) {
-  #alle table aufrufen
-  
-}
 
 ### Funktion für die Abspeicherung ----
 
@@ -155,4 +149,45 @@ saveRDS(Reac_data_table, "Reaction_data_table.rds")
 saveRDS(Outc_data_table, "Outcome_data_table.rds")
 saveRDS(Rpsr_data_table, "Report_Sources_data_table.rds")
 
+### Funktion für eine Medikamentenansicht ----
 
+medicine_data <- function(drug_name) {
+  # Pfade zu den RDS-Dateien
+  file_paths <- c(
+    "Demographic_data_table.rds",
+    "Drug_data_table.rds",
+    "Therapy_data_table.rds",
+    "Indication_data_table.rds",
+    "Reaction_data_table.rds",
+    "Outcome_data_table.rds",
+    "Report_Sources_data_table.rds"
+  )
+  
+  # Liste zur Speicherung der geladenen Tabellen initialisieren
+  loaded_tables <- list()
+  
+  # RDS-Dateien laden
+  for (path in file_paths) {
+    table_name <- str_remove(path, "\\.rds$")
+    file_path <- file.path("~/GitHub/PM3/Lagerung aufbereitete Daten", path)
+    table <- readRDS(file_path)
+    loaded_tables[[table_name]] <- table
+  }
+  
+  # Filtern der Drug_data_table nach dem Medikamentennamen
+  drug_data_filtered <- loaded_tables$Drug_data_table %>%
+    filter(drug_name == drugname)
+  
+  # Verbindung der Drug_data_table und Demographic_data_table über primaryid
+  merged_data <- left_join(drug_data_filtered, loaded_tables$Demographic_data_table, by = "primaryid")
+  
+  # Weitere Left Joins durchführen
+  merged_data <- left_join(merged_data, loaded_tables$Reaction_data_table, by = "primaryid")
+  merged_data <- left_join(merged_data, loaded_tables$Report_Sources_data_table, by = "primaryid")
+  merged_data <- left_join(merged_data, loaded_tables$Outcome_data_table, by = "primaryid")
+  
+  # Rückgabe der verbundenen Daten
+  return(merged_data)
+}
+
+data <- medicine_data("XELJANZ")

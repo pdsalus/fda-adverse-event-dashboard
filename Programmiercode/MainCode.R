@@ -1,5 +1,9 @@
 ### Einlesen der Bibliotken ----
 
+# Installation der Bibliotheken, falls erforderlich
+# install.packages("data.table")
+# install.packages("stringr")
+
 library(data.table)
 library(stringr)
 
@@ -67,6 +71,13 @@ expand_and_fill_columns <- function(data) {
   return(merged_data)
 }
 
+
+#### Funktion für die Reduzierung auf ein Medikament ----
+
+medicine_data <- function(drug_name) {
+  #alle table aufrufen
+  
+}
 
 ### Funktion für die Abspeicherung ----
 
@@ -143,4 +154,5 @@ saveRDS(Indi_data_table, "Indication_data_table.rds")
 saveRDS(Reac_data_table, "Reaction_data_table.rds")
 saveRDS(Outc_data_table, "Outcome_data_table.rds")
 saveRDS(Rpsr_data_table, "Report_Sources_data_table.rds")
+
 

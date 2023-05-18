@@ -21,8 +21,7 @@ library(utils)
 setwd("C:/Users/Colly/Downloads")
 
 #Piotr
-#setwd()
-
+#setwd("/Users/piotr/Documents/ZHAW/Semester 4/PM2")
 
 #### Herunterladen, Entpacken  & Organisieren ----
 

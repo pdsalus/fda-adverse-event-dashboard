@@ -140,7 +140,7 @@ Ther_data_table <- expand_and_fill_columns(Ther_data)
 #### Abspeicherung der Data Table ----
 
 # Data.Tables speichern
-setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung aufbereitete Daten/")
+#setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung aufbereitete Daten/")
 saveRDS(Demo_data_table, "Demographic_data_table.rds")
 saveRDS(Drug_data_table, "Drug_data_table.rds")
 saveRDS(Ther_data_table, "Therapy_data_table.rds")

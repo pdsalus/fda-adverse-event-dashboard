@@ -1,41 +1,55 @@
-install.packages("shiny")
+if (!require("shiny")) {
+  install.packages("shiny")
+  library("shiny")
+}
 
-library(shiny)
+if (!require("tidyverse")) {
+  install.packages("tidyverse")
+  library("tidyverse")
+}
 
-source("functions.R")
 
-# Define the UI
+setwd("/Users/piotr/Documents/GitHub/PM3/Programmiercode")
+
+
+# Define UI
 ui <- fluidPage(
-  titlePanel("Filter App"),
+  titlePanel("Drug Reaction Overview"),
   sidebarLayout(
     sidebarPanel(
-      selectizeInput(
-        inputId = "filter",
-        label = "Select a value:",
-        choices = unique(df$column_name),
-        multiple = TRUE
-      )
+      selectInput("drug", "Select Drug:",
+                  choices = unique(drug_t_name$drugname),
+                  selected = NULL),
+      selectInput("sequence", "Select Drug Sequences:",
+                  choices = unique(drug_t_seq$drug_seq),
+                  multiple = TRUE,
+                  selected = NULL),
+      sliderInput("age", "Age Range:",
+                  min = 0, max = 100, value = c(0, 100)),
+      checkboxGroupInput("gender", "Gender:",
+                         choices = c("Male", "Female", "Other"),
+                         selected = c("Male", "Female", "Other"))
     ),
     mainPanel(
-      # Output elements or plots
+      tableOutput("overview_table")
     )
   )
 )
 
-# Define the server logic
+# Define server
 server <- function(input, output) {
-  # Other server logic...
-  
-  # Use the filtered values for further operations
-  filteredData <- reactive({
-    df[df$column_name %in% input$filter, ]
-  })
-  
-  # Display the filtered data or perform other operations
-  output$filteredOutput <- renderTable({
-    filteredData()
+  source("MainCode.R")
+  data_med <- medicine_data(input$drug) %>% slice(1:10000)
+  output$overview_table <- renderTable({
+    # Filter data based on user input
+    filtered_data <- data_med[
+      data_med$drugname == input$drug
+    ]
+    filtered_data
   })
 }
 
 # Run the app
-shinyApp(ui = ui, server = server)
+shinyApp(ui, server)
+
+

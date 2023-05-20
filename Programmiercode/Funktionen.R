@@ -1,3 +1,9 @@
+# Bibliothek
+library(tidyverse)
+library(rvest)
+library(data.table)
+
+
 # Funktion zum Laden aller Tabellen ----
 load_tables <- function() {
   # Pfade zu den RDS-Dateien
@@ -91,7 +97,87 @@ top_reactions <- function(drug_name) {
   return(top_10_reactions)
 }
 
+
+# Funktion der Top 10 Indikationen für ein Medikament ----
+top_indications <- function(drug_name) {
+  # Tabellen laden
+  loaded_tables <- load_tables()
+  
+  # Filtern der Therapy_data_table nach dem Medikamentennamen
+  drug_data_filtered <- loaded_tables$Drug_data_table %>% 
+    filter(drugname == drug_name) %>% 
+    select(primaryid, caseid, drug_seq, Year, Quarter)
+  
+  # Verbindung der Therapy_data_table und Indication_data_table über primaryid, caseid, Year, Quarter und drug_seq
+  merged_data <- left_join(drug_data_filtered, loaded_tables$Indication_data_table, 
+                           by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"), multiple = "all")
+  
+  # Gruppieren nach der Indikationsbezeichnung und Summieren der Vorkommen
+  grouped_data <- merged_data %>%
+    filter(!is.na(indi_pt)) %>%  # Ignorieren von NA-Werten
+    group_by(indi_pt) %>% 
+    summarize(count = n()) %>% 
+    ungroup()
+  
+  # Sortieren nach der Anzahl der Vorkommen absteigend und Auswahl der Top 10
+  top_10_indications <- grouped_data %>% 
+    arrange(desc(count)) %>% 
+    top_n(10)
+  
+  # Rückgabe der Top 10 Indikationen
+  return(top_10_indications)
+}
+
+# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament
+count_reports_per_quarter <- function(drug_name) {
+  # Tabellen laden
+  loaded_tables <- load_tables()
+  
+  # Filtern der drug_data_table nach dem Medikamentennamen und Auswahl der relevanten Spalten
+  filtered_data <- loaded_tables$Drug_data_table[
+    all_of(c("drugname", "Year", "Quarter"))
+  ][drugname == drug_name]
+  
+  # Gruppieren nach Jahr und Quartal und Zählen der Meldungen
+  counts <- filtered_data[, .(count = .N), by = .(Year, Quarter)]
+  
+  # Rückgabe der Ergebnisse
+  return(counts)
+}
+
+
+# Funktion zur Gesamtanzahl der Meldungen pro Sequenz
+count_reports_per_sequence <- function(drug_name) {
+  # Tabellen laden
+  loaded_tables <- load_tables()
+  
+  # Filtern der drug_data_table nach dem Medikamentennamen
+  filtered_data <- loaded_tables$Drug_data_table %>% 
+    filter(drug_name == drug_name) %>% 
+    select(primaryid,caseid, drug_seq, drug_name, Year, Quarter)
+  
+  # Sequenzen hinzufügen bzw. Erweiterung der filtered_data
+  drug_table_expanded <- loaded_tables$Drug_data_table %>% 
+    filter(primaryid %in% filtered_data$primaryid) %>% 
+    select(primaryid,caseid, drug_seq, drug_name, Year, Quarter)
+  
+  filtered_data <- left_join(filtered_data, drug_table_expanded, by = "primaryid")
+  
+  # Gruppieren nach Sequenz und Zählen der Meldungen
+  counts <- filtered_data %>% 
+    group_by(primaryid) %>% 
+    summarise(count = n()) %>% 
+    ungroup()
+  
+  # Rückgabe der Ergebnisse
+  return(counts)
+}
+
+
+
 # Aufruf ----
 data <- medicine_data("XELJANZ")
 top_10_reaction <- top_reactions("XELJANZ")
-
+top_10_indications <- top_indications("XELJANZ")
+result <- count_reports_per_quarter("XELJANZ")
+result <- count_reports_per_sequence("XELJANZ")

@@ -52,3 +52,78 @@ server <- function(input, output) {
 shinyApp(ui, server)
 
 
+
+
+
+
+
+
+
+
+######### secundere codes 
+
+if (!require("tidyverse")) {
+  install.packages("tidyverse")
+  library("tidyverse")
+}
+
+
+setwd("/Users/piotr/Documents/GitHub/PM3")
+
+#full_drug <- readRDS("Drug_data_table.rds")
+drug_names_table <- function(){
+  drug_t_name <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds") %>%
+    select(drugname) %>%
+    distinct() %>%
+    arrange() %>%
+    slice(1:500)
+}
+
+
+drug_t_seq <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds") %>%
+  select(drug_seq) %>%
+  distinct() %>%
+  arrange() %>%
+  slice(1:500)
+
+
+medicine_data <- function() {
+  # Pfade zu den RDS-Dateien
+  file_paths <- c(
+    "Demographic_data_table.rds",
+    "Drug_data_table.rds",
+    "Therapy_data_table.rds",
+    "Indication_data_table.rds",
+    "Reaction_data_table.rds",
+    "Outcome_data_table.rds",
+    "Report_Sources_data_table.rds"
+  )
+  
+  # Liste zur Speicherung der geladenen Tabellen initialisieren
+  loaded_tables <- list()
+  
+  # RDS-Dateien laden
+  for (path in file_paths) {
+    table_name <- str_remove(path, "\\.rds$")
+    file_path <- file.path("Lagerung aufbereitete Daten", path)
+    table <- readRDS(file_path)
+    loaded_tables[[table_name]] <- table
+  }
+  
+  # Filtern der Drug_data_table nach dem Medikamentennamen
+  drug_data_filtered <- loaded_tables$Drug_data_table %>% slice(1:50)
+  
+  # Verbindung der Drug_data_table und Demographic_data_table über primaryid
+  merged_data <- left_join(drug_data_filtered, loaded_tables$Demographic_data_table, by = "primaryid")
+  
+  # Weitere Left Joins durchführen
+  merged_data <- left_join(merged_data, loaded_tables$Reaction_data_table, by = "primaryid")
+  merged_data <- left_join(merged_data, loaded_tables$Report_Sources_data_table, by = "primaryid")
+  merged_data <- left_join(merged_data, loaded_tables$Outcome_data_table, by = "primaryid")
+  
+  # Rückgabe der verbundenen Daten
+  return(merged_data)
+}
+
+
+data <- medicine_data()

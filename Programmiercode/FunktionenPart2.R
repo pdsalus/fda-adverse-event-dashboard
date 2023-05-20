@@ -8,12 +8,12 @@ library(ggplot2)
 load_tables <- function() {
   # Pfade zu den RDS-Dateien
   file_paths <- c(
-    #"Demographic_data_table.rds",
-    "Drug_data_table.rds",
-    "Therapy_data_table.rds",
+    "Demographic_data_table.rds",
+    "Drug_data_table.rds"
+    #"Therapy_data_table.rds",
     #"Indication_data_table.rds",
     #"Reaction_data_table.rds",
-    "Outcome_data_table.rds"
+    #"Outcome_data_table.rds"
     #"Report_Sources_data_table.rds"
   )
   
@@ -33,7 +33,7 @@ load_tables <- function() {
 }
 
 
-# Funktion zur Erstellung des Therapielängen-Histogramms pro Medikament
+# Funktion zur Erstellung des Therapielängen-Histogramms pro Medikament ----
 plot_therapy_duration <- function(drug_name) {
   # Tabellen laden
   loaded_tables <- load_tables()
@@ -45,7 +45,7 @@ plot_therapy_duration <- function(drug_name) {
   
   # Verbindung von Drug_data_table und Therapy_data_table über primaryid, caseid, Year und Quarter
   merged_data <- left_join(filtered_data, loaded_tables$Therapy_data_table,
-                           by = c("primaryid", "caseid", "Year", "Quarter"))
+                           by = c("primaryid", "caseid", "Year", "Quarter"), multiple = "all")
   
   # Filtern der relevanten Spalten für Therapielänge
   therapy_duration <- merged_data[
@@ -75,7 +75,7 @@ plot_therapy_duration("XELJANZ")
 
 
 
-# Funktion zur Erstellung des Balkendiagramms zur Verteilung des Outcomes pro Medikament
+# Funktion zur Erstellung des Balkendiagramms zur Verteilung des Outcomes pro Medikament ----
 plot_outcome_distribution <- function(drug_name) {
   # Tabellen laden
   loaded_tables <- load_tables()
@@ -124,4 +124,39 @@ plot_outcome_distribution <- function(drug_name) {
 
 # Beispielaufruf für das Medikament "XELJANZ"
 plot_outcome_distribution("XELJANZ")
+
+# Funktion zur Erstellung eines Länderplots für ein bestimmtes Medikament ----
+plot_occurrence_countries <- function(drug_name) {
+  # Tabellen laden
+  loaded_tables <- load_tables()
+  
+  # Filtern der Demographic_data_table nach dem Medikamentennamen
+  filtered_data <- loaded_tables$Demographic_data_table %>% 
+    filter(drugname == drug_name) %>% 
+    select(primaryid, caseid, occr_country)
+  
+  # Aufsummieren der Anzahl der Vorkommen pro Land
+  country_counts <- filtered_data %>% 
+    count(occr_country) %>% 
+    rename(Land = occr_country, Anzahl = n)
+  
+  # Sortieren der Länder nach der Anzahl der Vorkommen
+  country_counts <- country_counts[order(country_counts$Anzahl, decreasing = TRUE), ]
+  
+  # Erstellung des Balkendiagramms
+  ggplot(data = country_counts, aes(x = reorder(Land, Anzahl), y = Anzahl)) +
+    geom_bar(stat = "identity", fill = "steelblue") +
+    labs(x = "Land", y = "Anzahl", 
+         title = paste("Länderverteilung für", drug_name),
+         caption = "Die Daten stammen von U.S. Department of Health and Human Services Food and Drug Administration 
+                    und beinhalten die Jahre 2020 bis 2023 bis zum ersten Quartal.") +
+    theme_minimal() +
+    theme(plot.title = element_text(size = 16, face = "bold"),
+          axis.text.x = element_text(angle = 45, hjust = 1),
+          axis.title = element_text(size = 14))
+}
+
+# Beispielaufruf für das Medikament "XELJANZ"
+plot_occurrence_countries("XELJANZ")
+
 

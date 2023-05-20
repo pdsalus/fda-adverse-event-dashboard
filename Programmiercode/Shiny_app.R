@@ -10,7 +10,16 @@ if (!require("tidyverse")) {
 
 
 setwd("/Users/piotr/Documents/GitHub/PM3")
-source("Programmiercode/functions.R")
+
+# laden der daten
+Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
+Demographic_data_table <- readRDS("Lagerung aufbereitete Daten/Demographic_data_table.rds")
+Therapy_data_table <- readRDS("Lagerung aufbereitete Daten/Therapy_data_table.rds")
+Indication_data_table <- readRDS("Lagerung aufbereitete Daten/Indication_data_table.rds")
+Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.rds")
+Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
+Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
+
 
 # Define UI
 ui <- fluidPage(
@@ -18,17 +27,13 @@ ui <- fluidPage(
   sidebarLayout(
     sidebarPanel(
       selectInput("drug", "Select Drug:",
-                  choices = unique(drug_t_name$drugname),
-                  selected = NULL),
-      selectInput("sequence", "Select Drug Sequences:",
-                  choices = unique(drug_t_seq$drug_seq),
-                  multiple = TRUE,
+                  choices = unique(Drug_data_table$drugname),
                   selected = NULL),
       sliderInput("age", "Age Range:",
-                  min = 0, max = 100, value = c(0, 100)),
+                  min = 0, max = 100, value = c(0, 120)),
       checkboxGroupInput("gender", "Gender:",
                          choices = c("Male", "Female", "Other"),
-                         selected = c("Male", "Female", "Other"))
+                         selected = c("M", "F", "UNK"))
     ),
     mainPanel(
       tableOutput("top_pt_table"),
@@ -39,19 +44,21 @@ ui <- fluidPage(
 
 # Define server
 server <- function(input, output) {
-  data_med <- medicine_data(input$drug)
+  source("Programmiercode/Funktionen.R")
+  data_med_filterd <- medicine_data(input$drug, input$age, input$gender)
   
   # Table for top 10 "pt" values
   output$top_pt_table <- renderTable({
-    data_med() %>%
-      count(pt, sort = TRUE) %>%
-      head(10)
+    top_indications(input$drug, data_med_filterd)
   })
   
   # Table for different drug sequences
   output$drug_seq_table <- renderTable({
-    data_med() %>%
-      distinct(drug_seq)
+    count_reports_per_quarter(input$drug, data_med_filterd)
+  })
+  
+  output$t_per_seqence <- renderTable({
+    count_reports_per_sequence(input$drug, data_med_filterd)
   })
 }
 

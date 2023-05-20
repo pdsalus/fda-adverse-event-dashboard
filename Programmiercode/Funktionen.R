@@ -3,62 +3,54 @@ library(tidyverse)
 library(rvest)
 library(data.table)
 
+# laden der daten
+Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
+Demographic_data_table <- readRDS("Lagerung aufbereitete Daten/Demographic_data_table.rds")
+Therapy_data_table <- readRDS("Lagerung aufbereitete Daten/Therapy_data_table.rds")
+Indication_data_table <- readRDS("Lagerung aufbereitete Daten/Indication_data_table.rds")
+Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.rds")
+Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
+Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
 
-# Funktion zum Laden aller Tabellen ----
-load_tables <- function() {
-  # Pfade zu den RDS-Dateien
-  file_paths <- c(
-    "Demographic_data_table.rds",
-    "Drug_data_table.rds",
-    "Therapy_data_table.rds",
-    "Indication_data_table.rds",
-    "Reaction_data_table.rds",
-    "Outcome_data_table.rds",
-    "Report_Sources_data_table.rds"
-  )
-  
-  # Liste zur Speicherung der geladenen Tabellen initialisieren
-  loaded_tables <- list()
-  
-  # RDS-Dateien laden
-  for (path in file_paths) {
-    table_name <- str_remove(path, "\\.rds$")
-    file_path <- file.path("Lagerung aufbereitete Daten", path)
-    table <- readRDS(file_path)
-    loaded_tables[[table_name]] <- table
-  }
-  
-  # Rückgabe der geladenen Tabellen
-  return(loaded_tables)
+#### vieleicht nur behalten
+drug_names_table <- function(){
+  drug_t_name <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds") %>%
+    select(drugname) %>%
+    distinct() %>%
+    arrange() %>%
+    slice(1:500)
+  return(drug_t_name)
 }
 
-
 # Funktion für die Medikamentenansicht ----
-medicine_data <- function(drug_name) {
-  # Tabellen laden
-  loaded_tables <- load_tables()
-  
+medicine_data <- function(drug_name, agee, gender) {
+
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- loaded_tables$Drug_data_table %>% filter(drugname == drug_name)
+  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name)
   
   # Sequenzen hinzufügen bzw. Erweiterung der drug_data_filtered
-  drug_table_expanded <- loaded_tables$Drug_data_table[loaded_tables$Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]
+  drug_table_expanded <- Drug_data_table[Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]
   
   # Verbindung der Drug_data_table und Demographic_data_table über primaryid
-  merged_data <- left_join(drug_table_expanded, loaded_tables$Demographic_data_table, by = c("primaryid", "caseid", "Year", "Quarter"))
+  merged_data <- left_join(drug_table_expanded, Demographic_data_table, by = c("primaryid", "caseid", "Year", "Quarter"))
+  
+  merged_data <- merged_data %>%
+    filter(age >= agee[1] & age <= agee[2],
+           sex %in% gender)
+  
   
   # Entfernen von Duplikaten basierend auf der Spalte "primaryid" in der outcome_table
-  outcome_table <- loaded_tables$Outcome_data_table
+  outcome_table <- Outcome_data_table
   outcome_table <- outcome_table[!duplicated(outcome_table$primaryid, fromLast = TRUE), ]
   
   # Left Join für Outcome_data_table durchführen und Spalten angeben
   merged_data <- left_join(merged_data, outcome_table, by = c("primaryid", "caseid", "Year", "Quarter"))
   
   # Left Join für Therapy_data_table durchführen und Spalten angeben
-  merged_data <- left_join(merged_data, loaded_tables$Therapy_data_table, by = c("primaryid", "caseid", "drug_seq" = "dsg_drug_seq", "Year", "Quarter"))
+  merged_data <- left_join(merged_data, Therapy_data_table, by = c("primaryid", "caseid", "drug_seq" = "dsg_drug_seq", "Year", "Quarter"))
   
   # Left Join für Indication_data_table durchführen und Spalten angeben
-  merged_data <- left_join(merged_data, loaded_tables$Indication_data_table, by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"))
+  merged_data <- left_join(merged_data, Indication_data_table, by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"))
   
   # Rückgabe der verbundenen Daten
   return(merged_data)
@@ -66,17 +58,14 @@ medicine_data <- function(drug_name) {
 
 
 # Funktion der Top 10 Reaktionen für ein Medikament ----
-top_reactions <- function(drug_name) {
-  # Tabellen laden
-  loaded_tables <- load_tables()
+top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
   
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- loaded_tables$Drug_data_table %>% 
-    filter(drugname == drug_name) %>% 
+  drug_data_filtered <- medicine_dat %>%
     select(primaryid, caseid, drugname, Year, Quarter)
   
   # Verbindung der Drug_data_table und Reaction_data_table über primaryid
-  merged_data <- left_join(drug_data_filtered, loaded_tables$Reaction_data_table, by = c("primaryid", "caseid", "Year", "Quarter"), multiple = "all")
+  merged_data <- left_join(drug_data_filtered, Rea_data_table, by = c("primaryid", "caseid", "Year", "Quarter"), multiple = "all") #Reactipns have to be put in to the app, is as r_data_tabe 
   
   # Leere Werte in der Spalte "drug_rec_act" mit NA-Werten ersetzen
   merged_data$drug_rec_act[merged_data$drug_rec_act == ""] <- NA
@@ -99,21 +88,10 @@ top_reactions <- function(drug_name) {
 
 
 # Funktion der Top 10 Indikationen für ein Medikament ----
-top_indications <- function(drug_name) {
-  # Tabellen laden
-  loaded_tables <- load_tables()
-  
-  # Filtern der Therapy_data_table nach dem Medikamentennamen
-  drug_data_filtered <- loaded_tables$Drug_data_table %>% 
-    filter(drugname == drug_name) %>% 
-    select(primaryid, caseid, drug_seq, Year, Quarter)
-  
-  # Verbindung der Therapy_data_table und Indication_data_table über primaryid, caseid, Year, Quarter und drug_seq
-  merged_data <- left_join(drug_data_filtered, loaded_tables$Indication_data_table, 
-                           by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"), multiple = "all")
-  
+top_indications <- function(drug_name, medicine_dat) {
+ 
   # Gruppieren nach der Indikationsbezeichnung und Summieren der Vorkommen
-  grouped_data <- merged_data %>%
+  grouped_data <- medicine_dat %>%
     filter(!is.na(indi_pt)) %>%  # Ignorieren von NA-Werten
     group_by(indi_pt) %>% 
     summarize(count = n()) %>% 
@@ -129,13 +107,10 @@ top_indications <- function(drug_name) {
 }
 
 # Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament ----
-count_reports_per_quarter <- function(drug_name) {
-  # Tabellen laden
-  loaded_tables <- load_tables()
+count_reports_per_quarter <- function(drug_name, medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen und Auswahl der relevanten Spalten
-  filtered_data <- loaded_tables$Drug_data_table %>% 
-    filter(drugname == drug_name) %>% 
+  filtered_data <- medicine_dat %>%
     select(primaryid, caseid, drugname, Year, Quarter)
   
   # Gruppieren nach Jahr und Quartal und Zählen der Meldungen
@@ -146,22 +121,12 @@ count_reports_per_quarter <- function(drug_name) {
 }
 
 
-# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ----
-count_reports_per_sequence <- function(drug_name) {
-  # Tabellen laden
-  loaded_tables <- load_tables()
+# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ---- # fix es ssind die seqenzen nicht im ganzen angeschaut :/
+count_reports_per_sequence <- function(drug_name, medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen
-  filtered_data <- loaded_tables$Drug_data_table %>% 
-    filter(drugname == drug_name) %>% 
+  filtered_data <- medicine_dat %>%
     select(primaryid,caseid, drug_seq, drugname, Year, Quarter)
-  
-  # Sequenzen hinzufügen bzw. Erweiterung der filtered_data
-  drug_table_expanded <- loaded_tables$Drug_data_table %>% 
-    filter(primaryid %in% filtered_data$primaryid) %>% 
-    select(primaryid,caseid, drug_seq, drugname, Year, Quarter)
-  
-  filtered_data <- left_join(filtered_data, drug_table_expanded, by = "primaryid", multiple = "all")
   
   # Gruppieren nach Sequenz und Zählen der Meldungen
   counts <- filtered_data %>% 
@@ -176,8 +141,8 @@ count_reports_per_sequence <- function(drug_name) {
 
 
 # Aufruf ----
-data <- medicine_data("XELJANZ")
-top_10_reaction <- top_reactions("XELJANZ")
-top_10_indications <- top_indications("XELJANZ")
-result <- count_reports_per_quarter("XELJANZ")
-result <- count_reports_per_sequence("XELJANZ")
+data <- medicine_data("XELJANZ", c(0, 120), c(F, M))
+top_10_reaction <- top_reactions("XELJANZ", data, Reaction_data_table)
+top_10_indications <- top_indications("XELJANZ", data)
+result <- count_reports_per_quarter("XELJANZ", data)
+result <- count_reports_per_sequence("XELJANZ", data)

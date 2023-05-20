@@ -169,7 +169,7 @@ medicine_data <- function(drug_name) {
   # RDS-Dateien laden
   for (path in file_paths) {
     table_name <- str_remove(path, "\\.rds$")
-    file_path <- file.path("~/GitHub/PM3/Lagerung aufbereitete Daten", path)
+    file_path <- file.path("Lagerung aufbereitete Daten", path)
     table <- readRDS(file_path)
     loaded_tables[[table_name]] <- table
   }

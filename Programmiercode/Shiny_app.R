@@ -9,8 +9,7 @@ if (!require("tidyverse")) {
 }
 
 
-setwd("/Users/piotr/Documents/GitHub/PM3/Programmiercode")
-
+setwd("/Users/piotr/Documents/GitHub/PM3")
 
 # Define UI
 ui <- fluidPage(
@@ -38,7 +37,7 @@ ui <- fluidPage(
 
 # Define server
 server <- function(input, output) {
-  source("MainCode.R")
+  source("Programmiercode/MainCode.R")
   data_med <- medicine_data(input$drug) %>% slice(1:10000)
   output$overview_table <- renderTable({
     # Filter data based on user input

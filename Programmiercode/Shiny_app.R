@@ -10,8 +10,8 @@ if (!require("tidyverse")) {
 
 
 setwd("/Users/piotr/Documents/GitHub/PM3")
-source("Programmiercode/MainCode.R")
-data_med <- medicine_data() %>% slice(1:10000)
+#source("Programmiercode/MainCode.R")
+#data_med <- medicine_data() %>% slice(1:10000)
 
 # Define UI
 ui <- fluidPage(
@@ -32,19 +32,30 @@ ui <- fluidPage(
                          selected = c("Male", "Female", "Other"))
     ),
     mainPanel(
-      tableOutput("overview_table")
+      tableOutput("top_pt_table"),
+      tableOutput("drug_seq_table")
     )
   )
 )
 
 # Define server
 server <- function(input, output) {
-  output$overview_table <- renderTable({
-    # Filter data based on user input
-    filtered_data <- data_med[
-      data_med$drugname == input$drug
-    ]
-    filtered_data
+  # Filter data based on user input
+  filtered_data <- reactive({
+    data_med[data_med$drugname == input$drug, ]
+  })
+  
+  # Table for top 10 "pt" values
+  output$top_pt_table <- renderTable({
+    filtered_data() %>%
+      count(pt, sort = TRUE) %>%
+      head(10)
+  })
+  
+  # Table for different drug sequences
+  output$drug_seq_table <- renderTable({
+    filtered_data() %>%
+      distinct(drug_seq)
   })
 }
 

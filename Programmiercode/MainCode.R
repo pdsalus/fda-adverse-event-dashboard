@@ -97,25 +97,25 @@ years <- 21:23
 #### Ausführung der Funktion read_enitity_data ----
 
 # Daten für verschiedene Entitäten einlesen
-Drug_data <- read_entity_data("DRUG", path, years, 9)
-Demo_data <- read_entity_data("DEMO", path, years, 9)
-Indi_data <- read_entity_data("INDI", path, years, 9)
-Reac_data <- read_entity_data("REAC", path, years, 9)
-Outc_data <- read_entity_data("OUTC", path, years, 9)
-Rpsr_data <- read_entity_data("RPSR", path, years, 9)
-Ther_data <- read_entity_data("THER", path, years, 9)
+#Drug_data <- read_entity_data("DRUG", path, years, 9)
+#Demo_data <- read_entity_data("DEMO", path, years, 9)
+#Indi_data <- read_entity_data("INDI", path, years, 9)
+#Reac_data <- read_entity_data("REAC", path, years, 9)
+#Outc_data <- read_entity_data("OUTC", path, years, 9)
+#Rpsr_data <- read_entity_data("RPSR", path, years, 9)
+#Ther_data <- read_entity_data("THER", path, years, 9)
 
 
 #### Ausführung der Funktion expand_and_fill_columns ----
 
 # Data.Tables erweitern und zusammenführen
-Drug_data_table <- expand_and_fill_columns(Drug_data)
-Demo_data_table <- expand_and_fill_columns(Demo_data)
-Indi_data_table <- expand_and_fill_columns(Indi_data)
-Reac_data_table <- expand_and_fill_columns(Reac_data)
-Outc_data_table <- expand_and_fill_columns(Outc_data)
-Rpsr_data_table <- expand_and_fill_columns(Rpsr_data)
-Ther_data_table <- expand_and_fill_columns(Ther_data)
+#Drug_data_table <- expand_and_fill_columns(Drug_data)
+#Demo_data_table <- expand_and_fill_columns(Demo_data)
+#Indi_data_table <- expand_and_fill_columns(Indi_data)
+#Reac_data_table <- expand_and_fill_columns(Reac_data)
+#Outc_data_table <- expand_and_fill_columns(Outc_data)
+#Rpsr_data_table <- expand_and_fill_columns(Rpsr_data)
+#Ther_data_table <- expand_and_fill_columns(Ther_data)
 
 
 #### Ausführung der Funktion save_data ----
@@ -141,13 +141,13 @@ Ther_data_table <- expand_and_fill_columns(Ther_data)
 
 # Data.Tables speichern
 #setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung aufbereitete Daten/")
-saveRDS(Demo_data_table, "Demographic_data_table.rds")
-saveRDS(Drug_data_table, "Drug_data_table.rds")
-saveRDS(Ther_data_table, "Therapy_data_table.rds")
-saveRDS(Indi_data_table, "Indication_data_table.rds")
-saveRDS(Reac_data_table, "Reaction_data_table.rds")
-saveRDS(Outc_data_table, "Outcome_data_table.rds")
-saveRDS(Rpsr_data_table, "Report_Sources_data_table.rds")
+#saveRDS(Demo_data_table, "Demographic_data_table.rds")
+#saveRDS(Drug_data_table, "Drug_data_table.rds")
+#saveRDS(Ther_data_table, "Therapy_data_table.rds")
+#saveRDS(Indi_data_table, "Indication_data_table.rds")
+#saveRDS(Reac_data_table, "Reaction_data_table.rds")
+#saveRDS(Outc_data_table, "Outcome_data_table.rds")
+#saveRDS(Rpsr_data_table, "Report_Sources_data_table.rds")
 
 ### Funktion für eine Medikamentenansicht ----
 
@@ -190,4 +190,4 @@ medicine_data <- function(drug_name) {
   return(merged_data)
 }
 
-data <- medicine_data("XELJANZ")
+#data <- medicine_data("XELJANZ")

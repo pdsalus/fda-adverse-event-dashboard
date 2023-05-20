@@ -9,11 +9,11 @@ load_tables <- function() {
   # Pfade zu den RDS-Dateien
   file_paths <- c(
     "Demographic_data_table.rds",
-    "Drug_data_table.rds"
-    #"Therapy_data_table.rds",
+    "Drug_data_table.rds",
+    "Therapy_data_table.rds",
     #"Indication_data_table.rds",
     #"Reaction_data_table.rds",
-    #"Outcome_data_table.rds"
+    "Outcome_data_table.rds"
     #"Report_Sources_data_table.rds"
   )
   
@@ -61,9 +61,11 @@ plot_therapy_duration <- function(drug_name) {
   # Erstellung des Histogramms
   ggplot(data = therapy_duration, aes(x = Dauer)) +
     geom_histogram(binwidth = 1, fill = "steelblue", color = "black") +
+    scale_y_log10() +
     labs(x = "Therapiedauer (Tage)", y = "Anzahl", title = paste("Verteilung der Therapiedauer für", drug_name),
-         caption = "Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
-         Beobachtungszeitraum: 2020 - 2023 Q1") +
+         caption = "Verwendung: Logarithmische Skala auf der y-Achse 
+         Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
+         Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
     theme(plot.title = element_text(size = 16, face = "bold"),
           axis.title = element_text(size = 14),
@@ -111,11 +113,11 @@ plot_outcome_distribution <- function(drug_name) {
   # Erstellung des Balkendiagramms mit verschiedenen Farben für die Ausgänge
   ggplot(data = outcome_counts, aes(x = Outcome, y = Count, fill = Outcome)) +
     geom_bar(stat = "identity") +
-    scale_fill_manual(values = outcome_colors, name = "Ausgang", labels = c("DE - Tod", "LT - Lebensbedrohlich", "HO - Krankenhausaufenthalt", "DS - Behinderung", "CA - Angeborene Anomalie", "RI - Verhinderung von bleibenden Beeinträchtigungen", "OT - Sonstige schwere Schäden")) +  # Verwendung der definierten Farbpalette und Festlegung der Legendenbeschriftungen
+    scale_fill_manual(values = outcome_colors, name = "Ausgang", labels = c("CA - Angeborene Anomalie", "DE - Tod", "DS - Behinderung", "HO - Krankenhausaufenthalt", "LT - Lebensbedrohlich",  "OT - Sonstige schwere Schäden", "RI - Verhinderung von bleibenden Beeinträchtigungen")) +  # Verwendung der definierten Farbpalette und Festlegung der Legendenbeschriftungen
     labs(x = "Ausgang", y = "Anzahl",
          title = paste("Verteilung der Ausgänge für", drug_name),
          caption = "Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
-         Beobachtungszeitraum: 2020 - 2023 Q1") +
+         Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
     theme(legend.title = element_blank(),
           legend.text = element_text(size = 12),
@@ -130,26 +132,33 @@ plot_occurrence_countries <- function(drug_name) {
   # Tabellen laden
   loaded_tables <- load_tables()
   
-  # Filtern der Demographic_data_table nach dem Medikamentennamen
-  filtered_data <- loaded_tables$Demographic_data_table %>% 
+  # Filtern der Drug_data_table nach dem Medikamentennamen
+  filtered_data <- loaded_tables$Drug_data_table %>% 
     filter(drugname == drug_name) %>% 
-    select(primaryid, caseid, occr_country)
+    select(primaryid, caseid) %>% 
+    distinct() %>%
+    left_join(loaded_tables$Demographic_data_table, by = c("primaryid", "caseid")) %>% 
+    mutate(occr_country = ifelse(occr_country == "", NA, occr_country)) %>%
+    select(occr_country)
   
   # Aufsummieren der Anzahl der Vorkommen pro Land
   country_counts <- filtered_data %>% 
     count(occr_country) %>% 
-    rename(Land = occr_country, Anzahl = n)
+    rename(Land = occr_country, Anzahl = n) %>%
+    na.omit() # Entfernen von NA-Werten
   
   # Sortieren der Länder nach der Anzahl der Vorkommen
   country_counts <- country_counts[order(country_counts$Anzahl, decreasing = TRUE), ]
   
-  # Erstellung des Balkendiagramms
+  # Erstellung des Balkendiagramms mit logarithmischer Skala
   ggplot(data = country_counts, aes(x = reorder(Land, Anzahl), y = Anzahl)) +
-    geom_bar(stat = "identity", fill = "steelblue") +
+    geom_bar(stat = "identity", fill = rainbow(nrow(country_counts))) +
+    scale_y_log10() +
     labs(x = "Land", y = "Anzahl", 
          title = paste("Länderverteilung für", drug_name),
-         caption = "Die Daten stammen von U.S. Department of Health and Human Services Food and Drug Administration 
-                    und beinhalten die Jahre 2020 bis 2023 bis zum ersten Quartal.") +
+         caption = "Verwendung: Logarithmische Skala auf der y-Achse 
+         Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
+         Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
     theme(plot.title = element_text(size = 16, face = "bold"),
           axis.text.x = element_text(angle = 45, hjust = 1),
@@ -160,3 +169,56 @@ plot_occurrence_countries <- function(drug_name) {
 plot_occurrence_countries("XELJANZ")
 
 
+# Funktion zur Erstellung eines Alters-Outcome-Plots für ein bestimmtes Medikament ----
+plot_age_outcome <- function(drug_name) {
+  # Tabellen laden
+  loaded_tables <- load_tables()
+  
+  # Filtern der relevanten Spalten aus den Tabellen
+  demographic_data <- loaded_tables$Demographic_data_table %>% 
+    select(primaryid, caseid, age)
+  
+  outcome_data <- loaded_tables$Outcome_data_table %>% 
+    select(primaryid, caseid, outc_cod)
+  
+  drug_data <- loaded_tables$Drug_data_table %>% 
+    select(primaryid, drugname)
+  
+  # Verbindung von Demographic_data_table, Outcome_data_table und Drug_data_table über primaryid und caseid
+  merged_data <- left_join(demographic_data, outcome_data, by = c("primaryid", "caseid"), multiple = "all") %>%
+    left_join(drug_data, by = "primaryid", multiple = "all")
+  
+  # Filtern nach dem gewünschten Medikamentennamen
+  merged_data <- merged_data %>% 
+    filter(drugname == drug_name)
+  
+  # Gruppieren der Daten nach Alter und Outcome und Zählen der Vorkommen
+  age_outcome_counts <- merged_data %>% 
+    group_by(age, outc_cod) %>% 
+    summarise(count = n()) %>% 
+    ungroup() %>%
+    group_by(age) %>%
+    slice_max(count)
+  
+  # Erstellung des Alters-Outcome-Plots
+  ggplot(data = age_outcome_counts, aes(x = age, y = count, fill = outc_cod)) +
+    geom_bar(stat = "identity", position = "dodge") +
+    labs(x = "Alter", y = "Anzahl", 
+         title = paste("Häufigstes Outcome pro Alter für", drug_name),
+         caption = "Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
+                    Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
+    theme_minimal() +
+    theme(plot.title = element_text(size = 16, face = "bold"),
+          axis.text.x = element_text(angle = 45, hjust = 1),
+          axis.title = element_text(size = 14)) +
+    scale_fill_manual(values = c("darkred", "darkorange", "lightpink", "lightblue", "steelblue", "lightgreen", "darkgreen"),
+                      labels = c("DE - Tod", "LT - Lebensbedrohlich", "HO - Krankenhausaufenthalt",
+                                 "DS - Behinderung", "CA - Angeborene Anomalie",
+                                 "RI - Verhinderung von bleibenden Beeinträchtigungen",
+                                 "OT - Sonstige schwere Schäden"),
+                      name = "Ausgang") +
+    coord_cartesian(xlim = c(0, 100), ylim = c(0, 2000))
+}
+
+# Beispielaufruf für das Medikament "XELJANZ"
+plot_age_outcome("XELJANZ")

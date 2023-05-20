@@ -178,15 +178,22 @@ medicine_data <- function(drug_name) {
   drug_data_filtered <- loaded_tables$Drug_data_table %>% filter(drugname == drug_name)
   
   # Verbindung der Drug_data_table und Demographic_data_table über primaryid
-  merged_data <- left_join(drug_data_filtered, loaded_tables$Demographic_data_table, by = "primaryid")
+  merged_data <- left_join(drug_data_filtered, loaded_tables$Demographic_data_table, by = c("primaryid", "caseid", "Year", "Quarter"))
   
-  # Weitere Left Joins durchführen
-  merged_data <- left_join(merged_data, loaded_tables$Reaction_data_table, by = "primaryid")
-  merged_data <- left_join(merged_data, loaded_tables$Report_Sources_data_table, by = "primaryid")
-  merged_data <- left_join(merged_data, loaded_tables$Outcome_data_table, by = "primaryid")
+  # Entfernen von Duplikaten basierend auf der Spalte "primaryid" in der outcome_table
+  outcome_table <- loaded_tables$Outcome_data_table
+  outcome_table <- outcome_table[!duplicated(outcome_table$primaryid, fromLast = TRUE), ]
+  
+  # Left Join für Outcome_data_table durchführen und Spalten angeben
+  merged_data <- left_join(merged_data, outcome_table, by = c("primaryid", "caseid", "Year", "Quarter"))
+  
+  # Left Join für Therapy_data_table durchführen und Spalten angeben
+  merged_data <- left_join(merged_data, loaded_tables$Therapy_data_table, by = c("primaryid", "caseid", "drug_seq" = "dsg_drug_seq"))
   
   # Rückgabe der verbundenen Daten
   return(merged_data)
 }
 
 data <- medicine_data("XELJANZ")
+
+

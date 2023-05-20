@@ -151,7 +151,7 @@ years <- 21:23
 
 ### Funktion für eine Medikamentenansicht ----
 
-medicine_data <- function() {
+medicine_data <- function(drug_name) {
   # Pfade zu den RDS-Dateien
   file_paths <- c(
     "Demographic_data_table.rds",
@@ -174,8 +174,8 @@ medicine_data <- function() {
     loaded_tables[[table_name]] <- table
   }
   
-  # Filtern der Drug_data_table nach dem Medikamentennamen (können wir nicht machen dauert zu lang)
-  drug_data_filtered <- loaded_tables$Drug_data_table #%>% filter(drugname == drug_name)
+  # Filtern der Drug_data_table nach dem Medikamentennamen
+  drug_data_filtered <- loaded_tables$Drug_data_table %>% filter(drugname == drug_name)
   
   # Verbindung der Drug_data_table und Demographic_data_table über primaryid
   merged_data <- left_join(drug_data_filtered, loaded_tables$Demographic_data_table, by = "primaryid")
@@ -189,4 +189,4 @@ medicine_data <- function() {
   return(merged_data)
 }
 
-#data <- medicine_data("XELJANZ")
+data <- medicine_data("XELJANZ")

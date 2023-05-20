@@ -10,6 +10,8 @@ if (!require("tidyverse")) {
 
 
 setwd("/Users/piotr/Documents/GitHub/PM3")
+source("Programmiercode/MainCode.R")
+data_med <- medicine_data() %>% slice(1:10000)
 
 # Define UI
 ui <- fluidPage(
@@ -37,8 +39,6 @@ ui <- fluidPage(
 
 # Define server
 server <- function(input, output) {
-  source("Programmiercode/MainCode.R")
-  data_med <- medicine_data(input$drug) %>% slice(1:10000)
   output$overview_table <- renderTable({
     # Filter data based on user input
     filtered_data <- data_med[

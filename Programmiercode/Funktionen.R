@@ -58,4 +58,40 @@ medicine_data <- function(drug_name) {
   return(merged_data)
 }
 
+
+# Funktion der Top 10 Reaktionen für ein Medikament ----
+top_reactions <- function(drug_name) {
+  # Tabellen laden
+  loaded_tables <- load_tables()
+  
+  # Filtern der Drug_data_table nach dem Medikamentennamen
+  drug_data_filtered <- loaded_tables$Drug_data_table %>% 
+    filter(drugname == drug_name) %>% 
+    select(primaryid, caseid, drugname, Year, Quarter)
+  
+  # Verbindung der Drug_data_table und Reaction_data_table über primaryid
+  merged_data <- left_join(drug_data_filtered, loaded_tables$Reaction_data_table, by = c("primaryid", "caseid", "Year", "Quarter"), multiple = "all")
+  
+  # Leere Werte in der Spalte "drug_rec_act" mit NA-Werten ersetzen
+  merged_data$drug_rec_act[merged_data$drug_rec_act == ""] <- NA
+  
+  # Gruppieren nach der Reaktionsbezeichnung und Summieren der Vorkommen
+  grouped_data <- merged_data %>% 
+    filter(!is.na(drug_rec_act)) %>%  # Ignorieren von NA-Werten
+    group_by(drug_rec_act) %>% 
+    summarize(count = n()) %>% 
+    ungroup()
+  
+  # Sortieren nach der Anzahl der Vorkommen absteigend und Auswahl der Top 10
+  top_10_reactions <- grouped_data %>% 
+    arrange(desc(count)) %>% 
+    top_n(10)
+  
+  # Rückgabe der Top 10 Reaktionen
+  return(top_10_reactions)
+}
+
+# Aufruf ----
 data <- medicine_data("XELJANZ")
+top_10_reaction <- top_reactions("XELJANZ")
+

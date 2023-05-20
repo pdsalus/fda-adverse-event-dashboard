@@ -49,10 +49,10 @@ medicine_data <- function(drug_name) {
   merged_data <- left_join(merged_data, outcome_table, by = c("primaryid", "caseid", "Year", "Quarter"))
   
   # Left Join für Therapy_data_table durchführen und Spalten angeben
-  merged_data <- left_join(merged_data, loaded_tables$Therapy_data_table, by = c("primaryid", "caseid", "drug_seq" = "dsg_drug_seq"))
+  merged_data <- left_join(merged_data, loaded_tables$Therapy_data_table, by = c("primaryid", "caseid", "drug_seq" = "dsg_drug_seq", "Year", "Quarter"))
   
   # Left Join für Indication_data_table durchführen und Spalten angeben
-  merged_data <- left_join(merged_data, loaded_tables$Indication_data_table, by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq"))
+  merged_data <- left_join(merged_data, loaded_tables$Indication_data_table, by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"))
   
   # Rückgabe der verbundenen Daten
   return(merged_data)

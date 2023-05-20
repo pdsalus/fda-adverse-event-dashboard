@@ -128,15 +128,15 @@ top_indications <- function(drug_name) {
   return(top_10_indications)
 }
 
-# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament
+# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament ----
 count_reports_per_quarter <- function(drug_name) {
   # Tabellen laden
   loaded_tables <- load_tables()
   
   # Filtern der drug_data_table nach dem Medikamentennamen und Auswahl der relevanten Spalten
-  filtered_data <- loaded_tables$Drug_data_table[
-    all_of(c("drugname", "Year", "Quarter"))
-  ][drugname == drug_name]
+  filtered_data <- loaded_tables$Drug_data_table %>% 
+    filter(drugname == drug_name) %>% 
+    select(primaryid, caseid, drugname, Year, Quarter)
   
   # Gruppieren nach Jahr und Quartal und Zählen der Meldungen
   counts <- filtered_data[, .(count = .N), by = .(Year, Quarter)]
@@ -146,22 +146,22 @@ count_reports_per_quarter <- function(drug_name) {
 }
 
 
-# Funktion zur Gesamtanzahl der Meldungen pro Sequenz
+# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ----
 count_reports_per_sequence <- function(drug_name) {
   # Tabellen laden
   loaded_tables <- load_tables()
   
   # Filtern der drug_data_table nach dem Medikamentennamen
   filtered_data <- loaded_tables$Drug_data_table %>% 
-    filter(drug_name == drug_name) %>% 
-    select(primaryid,caseid, drug_seq, drug_name, Year, Quarter)
+    filter(drugname == drug_name) %>% 
+    select(primaryid,caseid, drug_seq, drugname, Year, Quarter)
   
   # Sequenzen hinzufügen bzw. Erweiterung der filtered_data
   drug_table_expanded <- loaded_tables$Drug_data_table %>% 
     filter(primaryid %in% filtered_data$primaryid) %>% 
-    select(primaryid,caseid, drug_seq, drug_name, Year, Quarter)
+    select(primaryid,caseid, drug_seq, drugname, Year, Quarter)
   
-  filtered_data <- left_join(filtered_data, drug_table_expanded, by = "primaryid")
+  filtered_data <- left_join(filtered_data, drug_table_expanded, by = "primaryid", multiple = "all")
   
   # Gruppieren nach Sequenz und Zählen der Meldungen
   counts <- filtered_data %>% 

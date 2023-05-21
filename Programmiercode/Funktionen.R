@@ -4,13 +4,13 @@ library(rvest)
 library(data.table)
 
 # laden der daten
-Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
-Demographic_data_table <- readRDS("Lagerung aufbereitete Daten/Demographic_data_table.rds")
-Therapy_data_table <- readRDS("Lagerung aufbereitete Daten/Therapy_data_table.rds")
-Indication_data_table <- readRDS("Lagerung aufbereitete Daten/Indication_data_table.rds")
-Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.rds")
-Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
-Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
+#Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
+#Demographic_data_table <- readRDS("Lagerung aufbereitete Daten/Demographic_data_table.rds")
+#Therapy_data_table <- readRDS("Lagerung aufbereitete Daten/Therapy_data_table.rds")
+#Indication_data_table <- readRDS("Lagerung aufbereitete Daten/Indication_data_table.rds")
+#Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.rds")
+#Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
+#Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
 
 #### vieleicht nur behalten
 drug_names_table <- function(){
@@ -18,7 +18,7 @@ drug_names_table <- function(){
     select(drugname) %>%
     distinct() %>%
     arrange() %>%
-    slice(1:500)
+    slice(1:50)
   return(drug_t_name)
 }
 
@@ -26,7 +26,7 @@ drug_names_table <- function(){
 medicine_data <- function(drug_name, agee, gender) {
 
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name)
+  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:100) # für test zwecke
   
   # Sequenzen hinzufügen bzw. Erweiterung der drug_data_filtered
   drug_table_expanded <- Drug_data_table[Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]
@@ -141,8 +141,8 @@ count_reports_per_sequence <- function(drug_name, medicine_dat) {
 
 
 # Aufruf ----
-data <- medicine_data("XELJANZ", c(0, 120), c(F, M))
-top_10_reaction <- top_reactions("XELJANZ", data, Reaction_data_table)
-top_10_indications <- top_indications("XELJANZ", data)
-result <- count_reports_per_quarter("XELJANZ", data)
-result <- count_reports_per_sequence("XELJANZ", data)
+#data <- medicine_data("XELJANZ", c(0, 120), c("F", "M"))
+#top_10_indications <- top_indications("XELJANZ", data)
+#top_10_reaction <- top_reactions("XELJANZ", data, Reaction_data_table)
+#result <- count_reports_per_quarter("XELJANZ", data)
+#result <- count_reports_per_sequence("XELJANZ", data)

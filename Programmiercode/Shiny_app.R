@@ -1,3 +1,18 @@
+if (!require("tidyverse")) {
+  install.packages("tidyverse")
+  library("tidyverse")
+}
+
+if (!require("rvest")) {
+  install.packages("rvest")
+  library("rvest")
+}
+
+if (!require("data.table")) {
+  install.packages("data.table")
+  library("data.table")
+}
+
 if (!require("shiny")) {
   install.packages("shiny")
   library("shiny")
@@ -20,47 +35,53 @@ Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.
 Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
 Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
 
-
+source("Programmiercode/Funktionen.R")
+drunam_filter <-drug_names_table()
 # Define UI
 ui <- fluidPage(
   titlePanel("Drug Reaction Overview"),
   sidebarLayout(
     sidebarPanel(
       selectInput("drug", "Select Drug:",
-                  choices = unique(Drug_data_table$drugname),
+                  choices = c("", unique(drunam_filter$drugname)),
                   selected = NULL),
       sliderInput("age", "Age Range:",
-                  min = 0, max = 100, value = c(0, 120)),
+                  min = 0, max = 120, value = c(0, 120)),
       checkboxGroupInput("gender", "Gender:",
-                         choices = c("Male", "Female", "Other"),
-                         selected = c("M", "F", "UNK"))
+                         choices = c("M", "F", "UNK"),
+                         selected = c("M", "F", "UNK")),
+      actionButton("showButton", "Show Side Effects")
     ),
     mainPanel(
-      tableOutput("top_pt_table"),
-      tableOutput("drug_seq_table")
+      tableOutput("top_reactions"),
+      tableOutput("top_indications"),
+      tableOutput("count_reports_quarter")
     )
   )
 )
 
 # Define server
 server <- function(input, output) {
-  source("Programmiercode/Funktionen.R")
-  data_med_filterd <- medicine_data(input$drug, input$age, input$gender)
+  observeEvent(input$showButton, {
+    source("Programmiercode/Funktionen.R")
+    data_med_filterd <- medicine_data(input$drug, input$age, input$gender)
   
-  # Table for top 10 "pt" values
-  output$top_pt_table <- renderTable({
-    top_indications(input$drug, data_med_filterd)
-  })
+    # Table for top_reactions
+    output$top_reactions <- renderTable({
+      top_reactions(input$drug, data_med_filterd, Reaction_data_table)
+    })
   
-  # Table for different drug sequences
-  output$drug_seq_table <- renderTable({
-    count_reports_per_quarter(input$drug, data_med_filterd)
-  })
+    # Table for top_indications
+    output$top_indications <- renderTable({
+      top_indications(input$drug, data_med_filterd)
+    })
+    
+    # Table count_reports_quarter
+    output$count_reports_quarter <- renderTable({
+      count_reports_per_quarter(input$drug, data_med_filterd)
+    })
   
-  output$t_per_seqence <- renderTable({
-    count_reports_per_sequence(input$drug, data_med_filterd)
   })
 }
-
 # Run the app
 shinyApp(ui, server)

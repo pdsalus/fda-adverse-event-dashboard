@@ -78,9 +78,6 @@ top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
   # Umbenennen der Spaltennamen
   top_10_reactions <- rename(top_10_reactions, Reaktionen = drug_rec_act, Anzahl = count)
   
-  # Titel für die Tabelle
-  table_title <- paste("Top 10 Reaktionen für", drug_name)
-  
   # Rückgabe der Top 10 Reaktionen und des Titels
   return(list(top_10_reactions, table_title))
 }
@@ -104,9 +101,6 @@ top_indications <- function(drug_name, medicine_dat) {
   # Umbenennen der Spaltennamen
   top_10_indications <- rename(top_10_indications, Indikationen = indi_pt)
   
-  # Titel für die Tabelle
-  table_title <- paste("Top 10 Indikationen für", drug_name)
-  
   # Rückgabe der Top 10 Indikationen und des Titels
   return(list(top_10_indications, table_title))
 }
@@ -127,9 +121,6 @@ count_reports_per_quarter <- function(drug_name, medicine_dat) {
   
   # Umbenennen der Spaltennamen
   counts <- rename(counts, Jahr = Year, Quartal = Quarter)
-  
-  # Titel für die Tabelle
-  table_title <- paste("Anzahl der Meldungen pro Quartal für", drug_name)
   
   # Rückgabe der Ergebnisse und des Titels
   return(list(counts, table_title))
@@ -153,11 +144,8 @@ count_reports_per_sequence <- function(drug_name, medicine_dat) {
   # Umbenennen der Spaltennamen
   counts <- rename(counts, Personennummer = primaryid)
   
-  # Titel für die Tabelle
-  table_title <- paste("Gesamtanzahl der Meldungen pro Sequenz für", drug_name)
-  
   # Nur die ersten 20 Personen anzeigen
-  counts <- head(counts, 20)
+  counts <- head(counts, 10)
   
   # Rückgabe der Ergebnisse und des Titels
   return(list(counts, table_title))

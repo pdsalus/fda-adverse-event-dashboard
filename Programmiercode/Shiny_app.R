@@ -44,18 +44,18 @@ source("Programmiercode/Funktionen.R")
 drunam_filter <-drug_names_table()
 # Define UI
 ui <- fluidPage(
-  titlePanel("Drug Reaction Overview"),
+  titlePanel("Überblick zu den Arzneimittel"),
   sidebarLayout(
     sidebarPanel(
-      selectInput("drug", "Select Drug:",
+      selectInput("drug", "Auswahl des Arneimittel:",
                   choices = c("", unique(drunam_filter$drugname)),
                   selected = NULL),
-      sliderInput("age", "Age Range:",
+      sliderInput("age", "Altersspanne:",
                   min = 0, max = 120, value = c(0, 120)),
-      checkboxGroupInput("gender", "Gender:",
-                         choices = c("M", "F", "UNK"),
+      checkboxGroupInput("gender", "Geschlecht:",
+                         choices = c("Männlich", "Weiblich", "Unbekannt"),
                          selected = c("M", "F", "UNK")),
-      actionButton("showButton", "Show Side Effects")
+      actionButton("showButton", "Visualisierungen starten")
     ),
     mainPanel(
       tableOutput("top_reactions"),

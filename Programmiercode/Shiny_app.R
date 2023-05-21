@@ -61,7 +61,9 @@ ui <- fluidPage(
       tableOutput("top_indications"),
       tableOutput("count_reports_quarter"),
       plotOutput("therapy_dur"),
-      plotOutput("plot_out_dist")
+      plotOutput("plot_out_dist"),
+      plotOutput("plot_occ_count"),
+      plotOutput("plot_age_out")
     )
   )
 )
@@ -98,6 +100,17 @@ server <- function(input, output) {
     output$plot_out_dist <- renderPlot({
       plot_outcome_distribution(input$drug, data_med_filterd, Therapy_data_table, Outcome_data_table)
     })
+    
+    # Plot plot_occurrence_countries
+    output$plot_occ_count <- renderPlot({
+      plot_occurrence_countries(input$drug, data_med_filterd)
+    })
+    
+    # Plot plot_age_outcome
+    output$plot_age_out <- renderPlot({
+      plot_age_outcome(input$drug, data_med_filterd, Outcome_data_table)
+    })
+    
   })
 }
 # Run the app

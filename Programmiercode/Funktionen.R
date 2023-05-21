@@ -45,7 +45,7 @@ medicine_data <- function(drug_name, agee, gender) {
 
 
 # Funktion der Top 10 Reaktionen für ein Medikament
-top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
+top_reactions <- function(medicine_dat, Rea_data_table) {
   
   # Filtern der Drug_data_table nach dem Medikamentennamen
   drug_data_filtered <- medicine_dat %>%
@@ -78,7 +78,7 @@ top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
 
 
 # Funktion der Top 10 Indikationen für ein Medikament
-top_indications <- function(drug_name, medicine_dat) {
+top_indications <- function(medicine_dat) {
   
   # Gruppieren nach der Indikationsbezeichnung und Summieren der Vorkommen
   grouped_data <- medicine_dat %>%
@@ -101,7 +101,7 @@ top_indications <- function(drug_name, medicine_dat) {
 
 
 # Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament
-count_reports_per_quarter <- function(drug_name, medicine_dat) {
+count_reports_per_quarter <- function(medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen und Auswahl der relevanten Spalten
   filtered_data <- medicine_dat %>%
@@ -123,7 +123,7 @@ count_reports_per_quarter <- function(drug_name, medicine_dat) {
 
 
 # Funktion zur Gesamtanzahl der Meldungen pro Sequenz
-count_reports_per_sequence <- function(drug_name, medicine_dat) {
+count_reports_per_sequence <- function(medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen
   filtered_data <- medicine_dat %>%

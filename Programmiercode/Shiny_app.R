@@ -84,22 +84,22 @@ server <- function(input, output) {
   
     # Table for top_reactions
     output$top_reactions <- renderTable({
-      top_reactions(input$drug, data_med_filterd, Reaction_data_table)
+      top_reactions(data_med_filterd, Reaction_data_table)
     })
   
     # Table for top_indications
     output$top_indications <- renderTable({
-      top_indications(input$drug, data_med_filterd)
+      top_indications(data_med_filterd)
     })
     
     # Table count_reports_quarter
     output$count_reports_quarter <- renderTable({
-      count_reports_per_quarter(input$drug, data_med_filterd)
+      count_reports_per_quarter(data_med_filterd)
     })
     
     # Table count_reports_sequence
     output$count_reports_sequence <- renderTable({
-      count_reports_per_sequence(input$drug, data_med_filterd)
+      count_reports_per_sequence(data_med_filterd)
     })
     
     # Plot therapy_dur

@@ -10,7 +10,7 @@ drug_names_table <- function(){
     select(drugname) %>%
     distinct() %>%
     arrange() %>%
-    #slice(1:50)
+    #slice(1:50)     # Selektierungsminderung für das Testing
   return(drug_t_name)
 }
 
@@ -19,7 +19,7 @@ drug_names_table <- function(){
 medicine_data <- function(drug_name, agee, gender) {
 
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:100000) # für test zwecke
+  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:50000) # für test zwecke
   
   # Sequenzen hinzufügen bzw. Erweiterung der drug_data_filtered
   drug_table_expanded <- Drug_data_table[Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]
@@ -50,7 +50,7 @@ medicine_data <- function(drug_name, agee, gender) {
 }
 
 
-# Funktion der Top 10 Reaktionen für ein Medikament ----
+# Funktion der Top 10 Reaktionen für ein Medikament
 top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
   
   # Filtern der Drug_data_table nach dem Medikamentennamen
@@ -75,32 +75,44 @@ top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
     arrange(desc(count)) %>% 
     top_n(10)
   
-  # Rückgabe der Top 10 Reaktionen
-  return(top_10_reactions)
+  # Umbenennen der Spaltennamen
+  top_10_reactions <- rename(top_10_reactions, Reaktionen = drug_rec_act, Anzahl = count)
+  
+  # Titel für die Tabelle
+  table_title <- paste("Top 10 Reaktionen für", drug_name)
+  
+  # Rückgabe der Top 10 Reaktionen und des Titels
+  return(list(top_10_reactions, table_title))
 }
 
 
-# Funktion der Top 10 Indikationen für ein Medikament ----
+# Funktion der Top 10 Indikationen für ein Medikament
 top_indications <- function(drug_name, medicine_dat) {
- 
+  
   # Gruppieren nach der Indikationsbezeichnung und Summieren der Vorkommen
   grouped_data <- medicine_dat %>%
     filter(!is.na(indi_pt)) %>%  # Ignorieren von NA-Werten
     group_by(indi_pt) %>% 
-    summarize(count = n()) %>% 
+    summarize(Anzahl = n()) %>% 
     ungroup()
   
   # Sortieren nach der Anzahl der Vorkommen absteigend und Auswahl der Top 10
   top_10_indications <- grouped_data %>% 
-    arrange(desc(count)) %>% 
+    arrange(desc(Anzahl)) %>% 
     top_n(10)
   
-  # Rückgabe der Top 10 Indikationen
-  return(top_10_indications)
+  # Umbenennen der Spaltennamen
+  top_10_indications <- rename(top_10_indications, Indikationen = indi_pt)
+  
+  # Titel für die Tabelle
+  table_title <- paste("Top 10 Indikationen für", drug_name)
+  
+  # Rückgabe der Top 10 Indikationen und des Titels
+  return(list(top_10_indications, table_title))
 }
 
 
-# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament ----
+# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament
 count_reports_per_quarter <- function(drug_name, medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen und Auswahl der relevanten Spalten
@@ -108,29 +120,49 @@ count_reports_per_quarter <- function(drug_name, medicine_dat) {
     select(primaryid, caseid, drugname, Year, Quarter)
   
   # Gruppieren nach Jahr und Quartal und Zählen der Meldungen
-  counts <- filtered_data[, .(count = .N), by = .(Year, Quarter)]
+  counts <- filtered_data %>%
+    group_by(Year, Quarter) %>%
+    summarize(Anzahl = n()) %>%
+    ungroup()
   
-  # Rückgabe der Ergebnisse
-  return(counts)
+  # Umbenennen der Spaltennamen
+  counts <- rename(counts, Jahr = Year, Quartal = Quarter)
+  
+  # Titel für die Tabelle
+  table_title <- paste("Anzahl der Meldungen pro Quartal für", drug_name)
+  
+  # Rückgabe der Ergebnisse und des Titels
+  return(list(counts, table_title))
 }
 
 
-# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ---- 
+
+# Funktion zur Gesamtanzahl der Meldungen pro Sequenz
 count_reports_per_sequence <- function(drug_name, medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen
   filtered_data <- medicine_dat %>%
-    select(primaryid,caseid, drug_seq, drugname, Year, Quarter)
+    select(primaryid, caseid, drug_seq, drugname, Year, Quarter)
   
   # Gruppieren nach Sequenz und Zählen der Meldungen
-  counts <- filtered_data %>% 
-    group_by(primaryid) %>% 
-    summarise(count = n()) %>% 
+  counts <- filtered_data %>%
+    group_by(primaryid) %>%
+    summarise(Anzahl = n()) %>%
     ungroup()
   
-  # Rückgabe der Ergebnisse
-  return(counts)
+  # Umbenennen der Spaltennamen
+  counts <- rename(counts, Personennummer = primaryid)
+  
+  # Titel für die Tabelle
+  table_title <- paste("Gesamtanzahl der Meldungen pro Sequenz für", drug_name)
+  
+  # Nur die ersten 20 Personen anzeigen
+  counts <- head(counts, 20)
+  
+  # Rückgabe der Ergebnisse und des Titels
+  return(list(counts, table_title))
 }
+
 
 
 # Funktion zur Erstellung des Therapielängen-Histogramms pro Medikament ----

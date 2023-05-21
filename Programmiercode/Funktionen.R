@@ -146,3 +146,84 @@ count_reports_per_sequence <- function(drug_name, medicine_dat) {
 #top_10_reaction <- top_reactions("XELJANZ", data, Reaction_data_table)
 #result <- count_reports_per_quarter("XELJANZ", data)
 #result <- count_reports_per_sequence("XELJANZ", data)
+
+
+####---- Funktionen teil 2
+# Funktion zur Erstellung des Therapielängen-Histogramms pro Medikament ----
+plot_therapy_duration <- function(drug_name, medicine_dat, ther_data_table) {
+
+  # Verbindung von Drug_data_table und Therapy_data_table über primaryid, caseid, Year und Quarter
+  merged_data <- left_join(medicine_dat, ther_data_table,
+                           by = c("primaryid", "caseid", "Year", "Quarter"), multiple = "all")
+  
+  # Filtern der relevanten Spalten für Therapielänge
+  therapy_duration <- merged_data[
+    !is.na(dur) & !is.na(dur_cod),
+    .(Dauer = ifelse(dur_cod == "YR", dur * 365,
+                     ifelse(dur_cod == "MON", dur * 30,
+                            ifelse(dur_cod == "WK", dur * 7,
+                                   ifelse(dur_cod == "DAY", dur,
+                                          ifelse(dur_cod == "HR", dur / 24,
+                                                 ifelse(dur_cod == "MIN", dur / (24 * 60),
+                                                        ifelse(dur_cod == "SEC", dur / (24 * 60 * 60), NA))))))))]
+  
+  # Erstellung des Histogramms
+  ggplot(data = therapy_duration, aes(x = Dauer)) +
+    geom_histogram(binwidth = 1, fill = "steelblue", color = "black") +
+    scale_y_log10() +
+    labs(x = "Therapiedauer (Tage)", y = "Anzahl", title = paste("Verteilung der Therapiedauer für", drug_name),
+         caption = "Verwendung: Logarithmische Skala auf der y-Achse 
+         Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
+         Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
+    theme_minimal() +
+    theme(plot.title = element_text(size = 16, face = "bold"),
+          axis.title = element_text(size = 14),
+          axis.text = element_text(size = 12))
+}
+
+# Beispielaufruf für das Medikament "XELJANZ"
+#plot_therapy_duration("XELJANZ")
+
+# Funktion zur Erstellung des Balkendiagramms zur Verteilung des Outcomes pro Medikament ----
+plot_outcome_distribution <- function(drug_name, medicine_dat, ther_data_table, Out_data_table) {
+  
+  outcome_data <- Out_data_table %>% 
+    select(primaryid, caseid, outc_cod) %>% 
+    distinct()
+  
+  therapy_data <- ther_data_table %>% 
+    select(primaryid, caseid, end_dt) %>% 
+    distinct()
+  
+  # Verbindung von Drug_data_table, Outcome_data_table und Therapy_data_table über primaryid und caseid
+  merged_data <- left_join(medicine_dat, outcome_data, by = c("primaryid", "caseid"), multiple = "all")
+  merged_data <- left_join(merged_data, therapy_data, by = c("primaryid", "caseid"), multiple = "all")
+  
+  # Filtern der abgeschlossenen Therapien
+  merged_data <- merged_data[!is.na(end_dt)]
+  
+  # Zählen der Outcomes
+  outcome_counts <- merged_data %>% 
+    count(outc_cod) %>% 
+    rename(Outcome = outc_cod, Count = n)
+  
+  # Farbpalette für die Ausgänge definieren
+  outcome_colors <- c("darkred", "darkorange", "lightpink", "lightblue", "steelblue","lightgreen", "darkgreen")
+  
+  # Erstellung des Balkendiagramms mit verschiedenen Farben für die Ausgänge
+  ggplot(data = outcome_counts, aes(x = Outcome, y = Count, fill = Outcome)) +
+    geom_bar(stat = "identity") +
+    scale_fill_manual(values = outcome_colors, name = "Ausgang", labels = c("CA - Angeborene Anomalie", "DE - Tod", "DS - Behinderung", "HO - Krankenhausaufenthalt", "LT - Lebensbedrohlich",  "OT - Sonstige schwere Schäden", "RI - Verhinderung von bleibenden Beeinträchtigungen")) +  # Verwendung der definierten Farbpalette und Festlegung der Legendenbeschriftungen
+    labs(x = "Ausgang", y = "Anzahl",
+         title = paste("Verteilung der Ausgänge für", drug_name),
+         caption = "Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
+         Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
+    theme_minimal() +
+    theme(legend.title = element_blank(),
+          legend.text = element_text(size = 12),
+          legend.position = "bottom")
+}
+
+# Beispielaufruf für das Medikament "XELJANZ"
+#plot_outcome_distribution("XELJANZ")
+

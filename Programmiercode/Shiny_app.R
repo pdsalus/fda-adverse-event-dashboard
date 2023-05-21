@@ -23,6 +23,10 @@ if (!require("tidyverse")) {
   library("tidyverse")
 }
 
+if (!require("ggplot2")) {
+  install.packages("ggplot2")
+  library("ggplot2")
+}
 
 setwd("/Users/piotr/Documents/GitHub/PM3")
 
@@ -55,10 +59,14 @@ ui <- fluidPage(
     mainPanel(
       tableOutput("top_reactions"),
       tableOutput("top_indications"),
-      tableOutput("count_reports_quarter")
+      tableOutput("count_reports_quarter"),
+      plotOutput("therapy_dur"),
+      plotOutput("plot_out_dist")
     )
   )
 )
+
+#elimineir die input$drug weil zu viele male drinnen
 
 # Define server
 server <- function(input, output) {
@@ -80,7 +88,16 @@ server <- function(input, output) {
     output$count_reports_quarter <- renderTable({
       count_reports_per_quarter(input$drug, data_med_filterd)
     })
-  
+    
+    # Plot therapy_dur
+    output$therapy_dur <- renderPlot({
+      plot_therapy_duration(input$drug, data_med_filterd, Therapy_data_table)
+    })
+    
+    # Plot plot_out_dist
+    output$plot_out_dist <- renderPlot({
+      plot_outcome_distribution(input$drug, data_med_filterd, Therapy_data_table, Outcome_data_table)
+    })
   })
 }
 # Run the app

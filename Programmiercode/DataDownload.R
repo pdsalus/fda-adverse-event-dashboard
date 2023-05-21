@@ -14,10 +14,14 @@ library(utils)
 
 #### Pfad für den Abspeicherungsort ----
 
-# ACHTUNG zu gross für die Lagerung auf github
-# ACHTUNG Pfadanpassung notwendig
+# ACHTUNG zu gross für github
+
+# Kristina
+#setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung Rohdaten")
 setwd("C:/Users/Colly/Downloads")
 
+#Piotr
+#setwd("/Users/piotr/Documents/GitHub/PM3")
 
 #### Herunterladen, Entpacken  & Organisieren ----
 

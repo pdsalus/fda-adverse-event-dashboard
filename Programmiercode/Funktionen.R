@@ -1,16 +1,10 @@
-# Bibliothek ----
-library(tidyverse)
-library(rvest)
-library(data.table)
-
-
 # Funktion zur Ermittlung der Medikamentennamen ----
 drug_names_table <- function(){
   drug_t_name <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds") %>%
     select(drugname) %>%
     distinct() %>%
     arrange() %>%
-    #slice(1:50)     # Selektierungsminderung für das Testing
+    slice(1:50)     # Selektierungsminderung für das Testing
   return(drug_t_name)
 }
 
@@ -19,7 +13,7 @@ drug_names_table <- function(){
 medicine_data <- function(drug_name, agee, gender) {
 
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:50000) # für test zwecke
+  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:1000) # für test zwecke
   
   # Sequenzen hinzufügen bzw. Erweiterung der drug_data_filtered
   drug_table_expanded <- Drug_data_table[Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]
@@ -79,7 +73,7 @@ top_reactions <- function(drug_name, medicine_dat, Rea_data_table) {
   top_10_reactions <- rename(top_10_reactions, Reaktionen = drug_rec_act, Anzahl = count)
   
   # Rückgabe der Top 10 Reaktionen und des Titels
-  return(list(top_10_reactions, table_title))
+  return(top_10_reactions)
 }
 
 
@@ -102,7 +96,7 @@ top_indications <- function(drug_name, medicine_dat) {
   top_10_indications <- rename(top_10_indications, Indikationen = indi_pt)
   
   # Rückgabe der Top 10 Indikationen und des Titels
-  return(list(top_10_indications, table_title))
+  return(top_10_indications)
 }
 
 
@@ -123,7 +117,7 @@ count_reports_per_quarter <- function(drug_name, medicine_dat) {
   counts <- rename(counts, Jahr = Year, Quartal = Quarter)
   
   # Rückgabe der Ergebnisse und des Titels
-  return(list(counts, table_title))
+  return(counts)
 }
 
 
@@ -148,7 +142,7 @@ count_reports_per_sequence <- function(drug_name, medicine_dat) {
   counts <- head(counts, 10)
   
   # Rückgabe der Ergebnisse und des Titels
-  return(list(counts, table_title))
+  return(counts)
 }
 
 

@@ -1,3 +1,4 @@
+#Import all libraries----
 if (!require("tidyverse")) {
   install.packages("tidyverse")
   library("tidyverse")
@@ -28,10 +29,11 @@ if (!require("ggplot2")) {
   library("ggplot2")
 }
 
-setwd("/Users/piotr/Documents/GitHub/PM3")
-setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3")
+#Set path to the main folder----
+# setwd("/Users/piotr/Documents/GitHub/PM3")
+# setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3")
 
-# laden der daten
+# Load all data in----
 Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
 Demographic_data_table <- readRDS("Lagerung aufbereitete Daten/Demographic_data_table.rds")
 Therapy_data_table <- readRDS("Lagerung aufbereitete Daten/Therapy_data_table.rds")
@@ -40,9 +42,11 @@ Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.
 Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
 Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
 
+# Import the data frame funkion for the filter----
 source("Programmiercode/Funktionen.R")
 drunam_filter <-drug_names_table()
-# Define UI
+
+# Define UI----
 ui <- fluidPage(
   titlePanel("Überblick zu den Arzneimittel"),
   sidebarLayout(
@@ -72,7 +76,7 @@ ui <- fluidPage(
 
 #elimineir die input$drug weil zu viele male drinnen
 
-# Define server
+# Define server----
 server <- function(input, output) {
   observeEvent(input$showButton, {
     source("Programmiercode/Funktionen.R")
@@ -120,5 +124,5 @@ server <- function(input, output) {
     
   })
 }
-# Run the app
+# Run the app----
 shinyApp(ui, server)

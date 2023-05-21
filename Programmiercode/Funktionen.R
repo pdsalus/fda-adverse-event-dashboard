@@ -12,9 +12,9 @@ drug_names_table <- function(){
 # Funktion für die Medikamentenansicht ----
 medicine_data <- function(drug_name, agee, gender) {
   # Gender adustment for filter
-  gender <- ifelse(gender == "Männlich", "M",
-                   ifelse(gender == "Weiblich", "F",
-                          ifelse(gender == "Unbekannt", "UNK", gender)))
+  #gender <- ifelse(gender == "Männlich", "M",
+                   #ifelse(gender == "Weiblich", "F",
+                          #ifelse(gender == "Unbekannt", "UNK", gender)))
   
   # Filtern der Drug_data_table nach dem Medikamentennamen
   drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:1000) # für test zwecke

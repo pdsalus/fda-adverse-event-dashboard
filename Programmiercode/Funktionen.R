@@ -18,7 +18,7 @@ drug_names_table <- function(){
     select(drugname) %>%
     distinct() %>%
     arrange() %>%
-    slice(1:50)
+    #slice(1:50)
   return(drug_t_name)
 }
 
@@ -26,7 +26,7 @@ drug_names_table <- function(){
 medicine_data <- function(drug_name, agee, gender) {
 
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:100) # für test zwecke
+  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) %>% slice(1:100000) # für test zwecke
   
   # Sequenzen hinzufügen bzw. Erweiterung der drug_data_filtered
   drug_table_expanded <- Drug_data_table[Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]

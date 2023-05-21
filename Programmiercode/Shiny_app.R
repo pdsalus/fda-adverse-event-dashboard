@@ -29,6 +29,7 @@ if (!require("ggplot2")) {
 }
 
 setwd("/Users/piotr/Documents/GitHub/PM3")
+setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3")
 
 # laden der daten
 Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
@@ -60,6 +61,7 @@ ui <- fluidPage(
       tableOutput("top_reactions"),
       tableOutput("top_indications"),
       tableOutput("count_reports_quarter"),
+      tableOutput("count_reports_sequence"),
       plotOutput("therapy_dur"),
       plotOutput("plot_out_dist"),
       plotOutput("plot_occ_count"),
@@ -89,6 +91,11 @@ server <- function(input, output) {
     # Table count_reports_quarter
     output$count_reports_quarter <- renderTable({
       count_reports_per_quarter(input$drug, data_med_filterd)
+    })
+    
+    # Table count_reports_sequence
+    output$count_reports_sequence <- renderTable({
+      count_reports_per_sequence(input$drug, data_med_filterd)
     })
     
     # Plot therapy_dur

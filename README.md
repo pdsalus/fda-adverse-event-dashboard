@@ -37,6 +37,8 @@ Die verwendeten Datensätze stammen vom U.S. Department of Health and Human Serv
 - Verwendung der implementierten Funktion zur Datenverarbeitung, um die Auswahl der Medikamente zu ermöglichen.
 - Bereitstellung von Funktionen zur Filterung und Aggregation der Daten für die verschiedenen Statistiken und Analysen.
 
+Die Datensätze wurden von den Teammitgliedern mithilfe des Skripts "DataDownload.R" heruntergeladen und auf einem eigenen Server abgespeichert. Aufgrund der enormen Datenmenge sind die Rohdatensätze nicht auf GitHub verfügbar.
+
 ### 3. Statistiken und Analysen:
 
 - Anzeige der Anzahl der Meldungen zum Medikament nach Quartal.
@@ -75,6 +77,8 @@ Für eine reibungslose Ausführung des R-Projekts sind bestimmte Konfigurationse
 - "rvest"
 - "ggplot2"
 
+Die Datensätze wurden von den Teammitgliedern mithilfe des Skripts "DataDownload.R" heruntergeladen und auf einem eigenen Server abgespeichert. Aufgrund der enormen Datenmenge sind die Rohdatensätze nicht auf GitHub verfügbar.
+
 ## Grundstruktur
 
 Im Ordner "Programmiercode" finden Sie:
@@ -91,7 +95,7 @@ Der Ordner "Dokumentation" enthält:
 
 - Eine Powerpoint Präsentation zur Vorstellung unsere App.
 - Eine Skizze zur Ideenvisualisierung der Shiny App
-- Arbeitsauftrag Projekt 3
+- DSPM2_Praktikum3: Arbeitsauftrag Projekt 3
 
 
 ## Anweisungen zum Starten

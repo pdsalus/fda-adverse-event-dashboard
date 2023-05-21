@@ -1,8 +1,8 @@
 ### Einlesen der Bibliotken ----
 
 # Installation der Bibliotheken, falls erforderlich
-# install.packages("")
-# install.packages("")
+# install.packages("data.table")
+# install.packages("dplyr")
 # install.packages("stringr")
 
 library(data.table)

@@ -151,21 +151,23 @@ count_reports_per_sequence <- function(drug_name, medicine_dat) {
 ####---- Funktionen teil 2
 # Funktion zur Erstellung des Therapielängen-Histogramms pro Medikament ----
 plot_therapy_duration <- function(drug_name, medicine_dat, ther_data_table) {
-
+  
+  ther_data_table <- rename(ther_data_table, duration = dur)
+  ther_data_table <- rename(ther_data_table, duration_code = dur_cod)
   # Verbindung von Drug_data_table und Therapy_data_table über primaryid, caseid, Year und Quarter
   merged_data <- left_join(medicine_dat, ther_data_table,
                            by = c("primaryid", "caseid", "Year", "Quarter"), multiple = "all")
   
   # Filtern der relevanten Spalten für Therapielänge
   therapy_duration <- merged_data[
-    !is.na(dur) & !is.na(dur_cod),
-    .(Dauer = ifelse(dur_cod == "YR", dur * 365,
-                     ifelse(dur_cod == "MON", dur * 30,
-                            ifelse(dur_cod == "WK", dur * 7,
-                                   ifelse(dur_cod == "DAY", dur,
-                                          ifelse(dur_cod == "HR", dur / 24,
-                                                 ifelse(dur_cod == "MIN", dur / (24 * 60),
-                                                        ifelse(dur_cod == "SEC", dur / (24 * 60 * 60), NA))))))))]
+    !is.na(duration) & !is.na(duration_code),
+    .(Dauer = ifelse(duration_code == "YR", duration * 365,
+                     ifelse(duration_code == "MON", duration * 30,
+                            ifelse(duration_code == "WK", duration * 7,
+                                   ifelse(duration_code == "DAY", duration,
+                                          ifelse(duration_code == "HR", duration / 24,
+                                                 ifelse(duration_code == "MIN", duration / (24 * 60),
+                                                        ifelse(duration_code == "SEC", duration / (24 * 60 * 60), NA))))))))]
   
   # Erstellung des Histogramms
   ggplot(data = therapy_duration, aes(x = Dauer)) +
@@ -189,23 +191,25 @@ plot_outcome_distribution <- function(drug_name, medicine_dat, ther_data_table, 
   
   outcome_data <- Out_data_table %>% 
     select(primaryid, caseid, outc_cod) %>% 
-    distinct()
+    distinct() %>%
+    rename(Outcome = outc_cod)
   
-  therapy_data <- ther_data_table %>% 
-    select(primaryid, caseid, end_dt) %>% 
-    distinct()
+  therapy_data <- ther_data_table %>%
+    select(primaryid, caseid, end_dt) %>%
+    distinct() %>%
+    rename(end_date_time = end_dt)
   
   # Verbindung von Drug_data_table, Outcome_data_table und Therapy_data_table über primaryid und caseid
   merged_data <- left_join(medicine_dat, outcome_data, by = c("primaryid", "caseid"), multiple = "all")
   merged_data <- left_join(merged_data, therapy_data, by = c("primaryid", "caseid"), multiple = "all")
   
   # Filtern der abgeschlossenen Therapien
-  merged_data <- merged_data[!is.na(end_dt)]
+  merged_data <- merged_data[!is.na(end_date_time)]
   
   # Zählen der Outcomes
   outcome_counts <- merged_data %>% 
-    count(outc_cod) %>% 
-    rename(Outcome = outc_cod, Count = n)
+    count(Outcome) %>% 
+    rename(Count = n)
   
   # Farbpalette für die Ausgänge definieren
   outcome_colors <- c("darkred", "darkorange", "lightpink", "lightblue", "steelblue","lightgreen", "darkgreen")
@@ -264,26 +268,25 @@ plot_occurrence_countries <- function(drug_name, medicine_dat) {
 
 # Funktion zur Erstellung eines Alters-Outcome-Plots für ein bestimmtes Medikament ----
 plot_age_outcome <- function(drug_name, medicine_dat, Out_data_table) {
-  # Tabellen laden
-  loaded_tables <- load_tables()
   
   # Filtern der relevanten Spalten aus den Tabellen
   outcome_data <- Out_data_table %>% 
-    select(primaryid, caseid, outc_cod)
+    select(primaryid, caseid, outc_cod) %>%
+    rename(Outcome = outc_cod)
   
   # Verbindung von Demographic_data_table, Outcome_data_table und Drug_data_table über primaryid und caseid
   merged_data <- left_join(medicine_dat, outcome_data, by = c("primaryid", "caseid"), multiple = "all")
   
   # Gruppieren der Daten nach Alter und Outcome und Zählen der Vorkommen
   age_outcome_counts <- merged_data %>% 
-    group_by(age, outc_cod) %>% 
+    group_by(age, Outcome) %>% 
     summarise(count = n()) %>% 
     ungroup() %>%
     group_by(age) %>%
     slice_max(count)
   
   # Erstellung des Alters-Outcome-Plots
-  ggplot(data = age_outcome_counts, aes(x = age, y = count, fill = outc_cod)) +
+  ggplot(data = age_outcome_counts, aes(x = age, y = count, fill = Outcome)) +
     geom_bar(stat = "identity", position = "dodge") +
     labs(x = "Alter", y = "Anzahl", 
          title = paste("Häufigstes Outcome pro Alter für", drug_name),

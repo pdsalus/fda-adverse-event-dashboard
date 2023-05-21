@@ -1,16 +1,24 @@
 #### Bibliotheken ----
 
-# Installation der Bibliotheken, falls erforderlich
-# install.packages("rstudioapi")
-# install.packages("rvest")
-# install.packages("stringr")
-# install.packages("utils")
+if (!require("rstudioapi")) {
+  install.packages("rstudioapi")
+  library("rstudioapi")
+}
 
-library(rstudioapi)
-library(rvest)
-library(stringr)
-library(utils)
+if (!require("rvest")) {
+  install.packages("rvest")
+  library("rvest")
+}
 
+if (!require("stringr")) {
+  install.packages("stringr")
+  library("stringr")
+}
+
+if (!require("utils")) {
+  install.packages("utils")
+  library("utils")
+}
 
 #### Pfad für den Abspeicherungsort ----
 
@@ -18,7 +26,7 @@ library(utils)
 
 # Kristina
 #setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3/Lagerung Rohdaten")
-setwd("C:/Users/Colly/Downloads")
+#setwd("C:/Users/Colly/Downloads")
 
 #Piotr
 #setwd("/Users/piotr/Documents/GitHub/PM3")

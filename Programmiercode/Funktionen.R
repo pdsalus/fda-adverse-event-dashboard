@@ -1,18 +1,10 @@
-# Bibliothek
+# Bibliothek ----
 library(tidyverse)
 library(rvest)
 library(data.table)
 
-# laden der daten
-#Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
-#Demographic_data_table <- readRDS("Lagerung aufbereitete Daten/Demographic_data_table.rds")
-#Therapy_data_table <- readRDS("Lagerung aufbereitete Daten/Therapy_data_table.rds")
-#Indication_data_table <- readRDS("Lagerung aufbereitete Daten/Indication_data_table.rds")
-#Reaction_data_table <- readRDS("Lagerung aufbereitete Daten/Reaction_data_table.rds")
-#Outcome_data_table <- readRDS("Lagerung aufbereitete Daten/Outcome_data_table.rds")
-#Report_Sources_data_table <- readRDS("Lagerung aufbereitete Daten/Report_Sources_data_table.rds")
 
-#### vieleicht nur behalten
+# Funktion zur Ermittlung der Medikamentennamen ----
 drug_names_table <- function(){
   drug_t_name <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds") %>%
     select(drugname) %>%
@@ -21,6 +13,7 @@ drug_names_table <- function(){
     #slice(1:50)
   return(drug_t_name)
 }
+
 
 # Funktion für die Medikamentenansicht ----
 medicine_data <- function(drug_name, agee, gender) {
@@ -50,7 +43,7 @@ medicine_data <- function(drug_name, agee, gender) {
   merged_data <- left_join(merged_data, Therapy_data_table, by = c("primaryid", "caseid", "drug_seq" = "dsg_drug_seq", "Year", "Quarter"))
   
   # Left Join für Indication_data_table durchführen und Spalten angeben
-  merged_data <- left_join(merged_data, Indication_data_table, by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"))
+  merged_data <- left_join(merged_data, Indication_data_table, by = c("primaryid", "caseid", "drug_seq" = "indi_drug_seq", "Year", "Quarter"), multiple = "all")
   
   # Rückgabe der verbundenen Daten
   return(merged_data)
@@ -106,6 +99,7 @@ top_indications <- function(drug_name, medicine_dat) {
   return(top_10_indications)
 }
 
+
 # Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament ----
 count_reports_per_quarter <- function(drug_name, medicine_dat) {
   
@@ -121,7 +115,7 @@ count_reports_per_quarter <- function(drug_name, medicine_dat) {
 }
 
 
-# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ---- # fix es ssind die seqenzen nicht im ganzen angeschaut :/
+# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ---- 
 count_reports_per_sequence <- function(drug_name, medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen
@@ -139,16 +133,6 @@ count_reports_per_sequence <- function(drug_name, medicine_dat) {
 }
 
 
-
-# Aufruf ----
-#data <- medicine_data("XELJANZ", c(0, 120), c("F", "M"))
-#top_10_indications <- top_indications("XELJANZ", data)
-#top_10_reaction <- top_reactions("XELJANZ", data, Reaction_data_table)
-#result <- count_reports_per_quarter("XELJANZ", data)
-#result <- count_reports_per_sequence("XELJANZ", data)
-
-
-####---- Funktionen teil 2
 # Funktion zur Erstellung des Therapielängen-Histogramms pro Medikament ----
 plot_therapy_duration <- function(drug_name, medicine_dat, ther_data_table) {
   
@@ -183,8 +167,6 @@ plot_therapy_duration <- function(drug_name, medicine_dat, ther_data_table) {
           axis.text = element_text(size = 12))
 }
 
-# Beispielaufruf für das Medikament "XELJANZ"
-#plot_therapy_duration("XELJANZ")
 
 # Funktion zur Erstellung des Balkendiagramms zur Verteilung des Outcomes pro Medikament ----
 plot_outcome_distribution <- function(drug_name, medicine_dat, ther_data_table, Out_data_table) {
@@ -228,8 +210,6 @@ plot_outcome_distribution <- function(drug_name, medicine_dat, ther_data_table, 
           legend.position = "bottom")
 }
 
-# Beispielaufruf für das Medikament "XELJANZ"
-#plot_outcome_distribution("XELJANZ")
 
 # Funktion zur Erstellung eines Länderplots für ein bestimmtes Medikament ----
 plot_occurrence_countries <- function(drug_name, medicine_dat) {
@@ -263,8 +243,6 @@ plot_occurrence_countries <- function(drug_name, medicine_dat) {
           axis.title = element_text(size = 14))
 }
 
-# Beispielaufruf für das Medikament "XELJANZ"
-#plot_occurrence_countries("XELJANZ")
 
 # Funktion zur Erstellung eines Alters-Outcome-Plots für ein bestimmtes Medikament ----
 plot_age_outcome <- function(drug_name, medicine_dat, Out_data_table) {
@@ -304,6 +282,3 @@ plot_age_outcome <- function(drug_name, medicine_dat, Out_data_table) {
                       name = "Ausgang") +
     coord_cartesian(xlim = c(0, 100), ylim = c(0, 2000))
 }
-
-# Beispielaufruf für das Medikament "XELJANZ"
-#plot_age_outcome("XELJANZ")

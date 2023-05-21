@@ -58,7 +58,7 @@ ui <- fluidPage(
                   min = 0, max = 120, value = c(0, 120)),
       checkboxGroupInput("gender", "Geschlecht:",
                          choices = c("Männlich", "Weiblich", "Unbekannt"),
-                         selected = c("M", "F", "UNK")),
+                         selected = c("Männlich", "Weiblich", "Unbekannt")),
       actionButton("showButton", "Visualisierungen starten")
     ),
     mainPanel(

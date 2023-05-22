@@ -97,6 +97,7 @@ Der Ordner "Dokumentation" enthält:
 - Eine Skizze zur Ideenvisualisierung der Shiny App
 - DSPM2_Praktikum3: Arbeitsauftrag Projekt 3
 
+<img width="1259" alt="Programm_anwendungs_grafik" src="https://github.zhaw.ch/storage/user/5426/files/fceedfd3-e633-4e68-802e-a1962cfdfe57">
 
 ## Anweisungen zum Starten
 

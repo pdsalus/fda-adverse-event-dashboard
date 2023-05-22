@@ -3,7 +3,7 @@ drug_names_table <- function(){
   drug_t_name <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds") %>%
     select(drugname) %>%
     distinct() %>%
-    arrange() %>%
+    arrange() # %>%
     #slice(1:50)     # Selektierungsminderung für das Testing
   return(drug_t_name)
 }
@@ -17,7 +17,7 @@ medicine_data <- function(drug_name, agee, gender) {
                           ifelse(gender == "Unbekannt", "UNK", gender)))
   
   # Filtern der Drug_data_table nach dem Medikamentennamen
-  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) #%>% slice(1:1000) # für test zwecke
+  drug_data_filtered <- Drug_data_table %>% filter(drugname == drug_name) #%>% slice(1:50000) # für test zwecke
   
   # Sequenzen hinzufügen bzw. Erweiterung der drug_data_filtered
   drug_table_expanded <- Drug_data_table[Drug_data_table$primaryid %in% drug_data_filtered$primaryid, ]

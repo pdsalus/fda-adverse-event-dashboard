@@ -48,7 +48,7 @@ medicine_data <- function(drug_name, agee, gender) {
 }
 
 
-# Funktion der Top 10 Reaktionen für ein Medikament
+# Funktion der Top 10 Reaktionen für ein Medikament ----
 top_reactions <- function(medicine_dat, Rea_data_table) {
   
   # Filtern der Drug_data_table nach dem Medikamentennamen
@@ -81,7 +81,7 @@ top_reactions <- function(medicine_dat, Rea_data_table) {
 }
 
 
-# Funktion der Top 10 Indikationen für ein Medikament
+# Funktion der Top 10 Indikationen für ein Medikament ----
 top_indications <- function(medicine_dat) {
   
   # Gruppieren nach der Indikationsbezeichnung und Summieren der Vorkommen
@@ -104,7 +104,7 @@ top_indications <- function(medicine_dat) {
 }
 
 
-# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament
+# Funktion zur Anzahl der Meldungen pro Quartal für ein Medikament ----
 count_reports_per_quarter <- function(medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen und Auswahl der relevanten Spalten
@@ -126,7 +126,7 @@ count_reports_per_quarter <- function(medicine_dat) {
 
 
 
-# Funktion zur Gesamtanzahl der Meldungen pro Sequenz
+# Funktion zur Gesamtanzahl der Meldungen pro Sequenz ----
 count_reports_per_sequence <- function(medicine_dat) {
   
   # Filtern der drug_data_table nach dem Medikamentennamen
@@ -175,13 +175,12 @@ plot_therapy_duration <- function(drug_name, medicine_dat, ther_data_table) {
   ggplot(data = therapy_duration, aes(x = Dauer)) +
     geom_histogram(binwidth = 1, fill = "steelblue", color = "black") +
     scale_y_log10() +
-    labs(x = "Therapiedauer (Tage)", y = "Anzahl", title = paste("Verteilung der Therapiedauer für", drug_name),
+    labs(x = "Therapiedauer (Tage)", y = "Anzahl",
          caption = "Verwendung: Logarithmische Skala auf der y-Achse 
          Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
          Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
-    theme(plot.title = element_text(size = 16, face = "bold"),
-          axis.title = element_text(size = 14),
+    theme(axis.title = element_text(size = 14),
           axis.text = element_text(size = 12))
 }
 
@@ -217,14 +216,12 @@ plot_outcome_distribution <- function(drug_name, medicine_dat, ther_data_table, 
   # Erstellung des Balkendiagramms mit verschiedenen Farben für die Ausgänge
   ggplot(data = outcome_counts, aes(x = Outcome, y = Count, fill = Outcome)) +
     geom_bar(stat = "identity") +
-    scale_fill_manual(values = outcome_colors, name = "Ausgang", labels = c("CA - Angeborene Anomalie", "DE - Tod", "DS - Behinderung", "HO - Krankenhausaufenthalt", "LT - Lebensbedrohlich",  "OT - Sonstige schwere Schäden", "RI - Verhinderung von bleibenden Beeinträchtigungen")) +  # Verwendung der definierten Farbpalette und Festlegung der Legendenbeschriftungen
+    scale_fill_manual(values = outcome_colors, name = "Ausgang", labels = c("CA - Angeborene Anomalie", "DE - Tod", "DS - Behinderung", "HO - Krankenhausaufenthalt", "LT - Lebensbedrohlich",  "OT - Sonstige schwere Schaeden", "RI - Verhinderung von bleibenden Beeintraechtigungen")) +  # Verwendung der definierten Farbpalette und Festlegung der Legendenbeschriftungen
     labs(x = "Ausgang", y = "Anzahl",
-         title = paste("Verteilung der Ausgänge für", drug_name),
          caption = "Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
          Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
-    theme(legend.title = element_blank(),
-          legend.text = element_text(size = 12),
+    theme(legend.text = element_text(size = 12),
           legend.position = "bottom")
 }
 
@@ -250,14 +247,12 @@ plot_occurrence_countries <- function(drug_name, medicine_dat) {
   ggplot(data = country_counts, aes(x = reorder(Land, Anzahl), y = Anzahl)) +
     geom_bar(stat = "identity", fill = rainbow(nrow(country_counts))) +
     scale_y_log10() +
-    labs(x = "Land", y = "Anzahl", 
-         title = paste("Länderverteilung für", drug_name),
+    labs(x = "Land", y = "Anzahl",
          caption = "Verwendung: Logarithmische Skala auf der y-Achse 
          Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
          Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
-    theme(plot.title = element_text(size = 16, face = "bold"),
-          axis.text.x = element_text(angle = 45, hjust = 1),
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
           axis.title = element_text(size = 14))
 }
 
@@ -284,19 +279,17 @@ plot_age_outcome <- function(drug_name, medicine_dat, Out_data_table) {
   # Erstellung des Alters-Outcome-Plots
   ggplot(data = age_outcome_counts, aes(x = age, y = count, fill = Outcome)) +
     geom_bar(stat = "identity", position = "dodge") +
-    labs(x = "Alter", y = "Anzahl", 
-         title = paste("Häufigstes Outcome pro Alter für", drug_name),
+    labs(x = "Alter", y = "Anzahl",
          caption = "Datenquelle: U.S. Department of Health and Human Services, Food and Drug Administration (FDA)
                     Beobachtungszeitraum: 2021 Q1 - 2023 Q1") +
     theme_minimal() +
-    theme(plot.title = element_text(size = 16, face = "bold"),
-          axis.text.x = element_text(angle = 45, hjust = 1),
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
           axis.title = element_text(size = 14)) +
     scale_fill_manual(values = c("darkred", "darkorange", "lightpink", "lightblue", "steelblue", "lightgreen", "darkgreen"),
                       labels = c("DE - Tod", "LT - Lebensbedrohlich", "HO - Krankenhausaufenthalt",
                                  "DS - Behinderung", "CA - Angeborene Anomalie",
-                                 "RI - Verhinderung von bleibenden Beeinträchtigungen",
-                                 "OT - Sonstige schwere Schäden"),
+                                 "RI - Verhinderung von bleibenden Beeintraechtigungen",
+                                 "OT - Sonstige schwere Schaeden"),
                       name = "Ausgang") +
     coord_cartesian(xlim = c(0, 100), ylim = c(0, 2000))
 }

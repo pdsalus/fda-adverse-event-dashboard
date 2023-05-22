@@ -31,7 +31,7 @@ if (!require("ggplot2")) {
 
 #Set path to the main folder----
 # setwd("/Users/piotr/Documents/GitHub/PM3")
-# setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3")
+setwd("C:/Users/Colly/OneDrive - ZHAW/Documents/GitHub/PM3")
 
 # Load all data in----
 Drug_data_table <- readRDS("Lagerung aufbereitete Daten/Drug_data_table.rds")
@@ -58,17 +58,25 @@ ui <- fluidPage(
                   min = 0, max = 120, value = c(0, 120)),
       checkboxGroupInput("gender", "Geschlecht:",
                          choices = c("Männlich", "Weiblich", "Unbekannt"),
-                         selected = c("Männlich", "Weiblich", "Unbekannt")),
+                         selected = c("M", "F", "UNK")),
       actionButton("showButton", "Visualisierungen starten")
     ),
     mainPanel(
+      h4("Top 10 Reaktionen"),
       tableOutput("top_reactions"),
+      h4("Top 10 Indikationen"),
       tableOutput("top_indications"),
+      h4("Anzahl der Meldungen pro Quartal"),
       tableOutput("count_reports_quarter"),
+      h4("Anzahl der Meldungen pro Sequenz"),
       tableOutput("count_reports_sequence"),
+      h4("Verteilungsveranschaulichung der Therapiedauer"),
       plotOutput("therapy_dur"),
+      h4("Visualisuerung der Ergebnisverteilung"),
       plotOutput("plot_out_dist"),
+      h4("Grafische Darstellung der Laenderverteilung"),
       plotOutput("plot_occ_count"),
+      h4("Altersspezifische Verteilung der haeufigsten Ereignisse"),
       plotOutput("plot_age_out")
     )
   )
